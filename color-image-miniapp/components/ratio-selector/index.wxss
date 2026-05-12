@@ -1,0 +1,58 @@
+.ratio-selector {
+  padding: 24rpx;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  margin: 16rpx 24rpx;
+  box-shadow: var(--shadow-card);
+}
+
+.section-header { display: flex; justify-content: space-between; align-items: center; }
+.section-title { font-size: 28rpx; font-weight: 500; }
+.arrow { font-size: 24rpx; color: var(--text-secondary); }
+
+.ratio-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+
+.ratio-item {
+  padding: 12rpx 28rpx;
+  font-size: 24rpx;
+  background: var(--bg-primary);
+  border-radius: 24rpx;
+  color: var(--text-secondary);
+  transition: all 0.2s ease;
+}
+
+.ratio-item.active {
+  background: var(--accent-lavender);
+  color: #fff;
+}
+
+.custom-ratio {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+
+.custom-input {
+  width: 120rpx;
+  padding: 12rpx 16rpx;
+  background: var(--bg-primary);
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  text-align: center;
+}
+
+.ratio-sep { font-size: 28rpx; color: var(--text-secondary); }
+
+.confirm-btn {
+  padding: 12rpx 32rpx;
+  font-size: 24rpx;
+  background: var(--accent-mint);
+  color: #fff;
+  border-radius: 24rpx;
+}

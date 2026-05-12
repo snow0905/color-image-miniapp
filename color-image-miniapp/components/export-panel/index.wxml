@@ -1,0 +1,19 @@
+<view class="export-panel">
+  <view class="section-header" bindtap="onToggleExpand">
+    <text class="section-title">导出设置</text>
+    <text class="arrow">{{expanded ? '▾' : '▸'}}</text>
+  </view>
+
+  <view wx:if="{{expanded}}" class="export-body">
+    <view class="res-selector">
+      <text class="option-label">分辨率</text>
+      <picker mode="selector" range="{{resolutions}}" range-key="label" value="{{selectedResIndex}}" bindchange="onSelectResolution">
+        <view class="picker-value">{{resolutions[selectedResIndex].label}}</view>
+      </picker>
+    </view>
+
+    <view class="export-btn {{exporting ? 'disabled' : ''}}" bindtap="onExport">
+      <text>{{exporting ? '生成中...' : '保存到相册'}}</text>
+    </view>
+  </view>
+</view>
