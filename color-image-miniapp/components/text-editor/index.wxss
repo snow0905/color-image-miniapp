@@ -1,0 +1,98 @@
+.text-editor {
+  padding: 24rpx;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  margin: 16rpx 24rpx;
+  box-shadow: var(--shadow-card);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.arrow { font-size: 24rpx; color: var(--text-secondary); }
+
+.editor-body { margin-top: 20rpx; }
+
+.text-input {
+  width: 100%;
+  min-height: 80rpx;
+  padding: 16rpx;
+  background: var(--bg-primary);
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  box-sizing: border-box;
+}
+
+.option-label {
+  font-size: 24rpx;
+  color: var(--text-secondary);
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.font-selector, .font-size-row, .template-row, .option-row, .color-palette {
+  margin-top: 20rpx;
+  display: flex;
+  align-items: center;
+}
+
+.font-size-row, .template-row, .option-row, .color-palette {
+  flex-wrap: wrap;
+}
+
+.font-size-row slider { flex: 1; }
+
+.picker-value {
+  font-size: 26rpx;
+  color: var(--accent-pink);
+  padding: 8rpx 20rpx;
+  background: var(--bg-primary);
+  border-radius: 24rpx;
+}
+
+.template-btns, .align-btns {
+  display: flex;
+  gap: 12rpx;
+}
+
+.template-btn, .align-btn {
+  padding: 8rpx 24rpx;
+  font-size: 24rpx;
+  border-radius: 24rpx;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  transition: all 0.2s ease;
+}
+
+.template-btn.active, .align-btn.active {
+  background: var(--accent-pink);
+  color: #fff;
+}
+
+.color-row {
+  display: flex;
+  gap: 16rpx;
+  flex-wrap: wrap;
+  margin-top: 12rpx;
+}
+
+.font-color-dot {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  border: 3rpx solid transparent;
+  transition: transform 0.2s ease;
+}
+
+.font-color-dot.selected {
+  transform: scale(1.2);
+  border-color: var(--text-primary);
+}
