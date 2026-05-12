@@ -1,0 +1,38 @@
+<view class="color-picker">
+  <view class="section-header" bindtap="onToggleExpand">
+    <text class="section-title">配色方案</text>
+    <text class="arrow">{{expanded ? '▾' : '▸'}}</text>
+  </view>
+
+  <view class="color-dots" wx:if="{{expanded}}">
+    <view
+      wx:for="{{colorSchemes}}"
+      wx:key="index"
+      class="color-dot {{selectedIndex === index ? 'selected' : ''}}"
+      style="background-color: {{item.hex}}"
+      data-index="{{index}}"
+      bindtap="onSelectColor"
+    >
+      <view wx:if="{{selectedIndex === index}}" class="check-mark">✓</view>
+    </view>
+  </view>
+
+  <view class="sliders" wx:if="{{expanded}}">
+    <view class="slider-group">
+      <text class="slider-label">亮度</text>
+      <slider
+        min="-20" max="20" value="{{brightness}}" step="1"
+        activeColor="#F2A7B3" backgroundColor="#E8E8E8"
+        block-size="20" bindchange="onBrightnessChange"
+      />
+    </view>
+    <view class="slider-group">
+      <text class="slider-label">饱和度</text>
+      <slider
+        min="-20" max="20" value="{{saturation}}" step="1"
+        activeColor="#C9B8D4" backgroundColor="#E8E8E8"
+        block-size="20" bindchange="onSaturationChange"
+      />
+    </view>
+  </view>
+</view>
