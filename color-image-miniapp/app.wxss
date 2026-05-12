@@ -1,0 +1,23 @@
+page {
+  --bg-primary: #F9F8F6;
+  --bg-card: #FFFFFF;
+  --text-primary: #333333;
+  --text-secondary: #999999;
+  --accent-pink: #F2A7B3;
+  --accent-lavender: #C9B8D4;
+  --accent-mint: #A8D5BA;
+  --accent-coral: #F5C1A1;
+  --radius-lg: 20rpx;
+  --radius-btn: 48rpx;
+  --shadow-card: 0 4rpx 20rpx rgba(0, 0, 0, 0.04);
+  --font-ios: 'PingFang SC', -apple-system, sans-serif;
+  --font-android: 'Noto Sans SC', sans-serif;
+
+  font-family: var(--font-ios);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 28rpx;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  box-sizing: border-box;
+}

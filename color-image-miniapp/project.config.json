@@ -1,0 +1,29 @@
+{
+  "description": "色彩图片小程序",
+  "packOptions": { "ignore": [".git", "*.md"] },
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true,
+    "coverView": true,
+    "autoAudits": false,
+    "checkInvalidKey": true,
+    "checkSiteMap": true,
+    "uploadWithSourceMap": true,
+    "useCompilerModule": false,
+    "userConfirmedBundleSwitch": false,
+    "compileHotReLoad": false,
+    "lazyloadPlaceholderEnable": false,
+    "useMultiFrameRuntime": true,
+    "ignoreDevUnusedFiles": false,
+    "bigPackageSizeSupport": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.0.0",
+  "appid": "",
+  "projectname": "color-image-miniapp",
+  "condition": {}
+}

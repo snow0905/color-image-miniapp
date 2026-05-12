@@ -1,0 +1,12 @@
+{
+  "pages": [
+    "pages/editor/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "色彩图片",
+    "navigationBarBackgroundColor": "#F9F8F6",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F9F8F6"
+  },
+  "sitemapLocation": "sitemap.json"
+}
