@@ -34,8 +34,8 @@ function hslToHex(h, s, l) {
 }
 
 function adjustColor(hsl, brightnessDelta = 0, saturationDelta = 0) {
-  const newS = Math.max(0, Math.min(100, hsl.s + saturationDelta));
-  const newL = Math.max(0, Math.min(100, hsl.l + brightnessDelta));
+  const newS = Math.round(Math.max(0, Math.min(100, hsl.s + saturationDelta)));
+  const newL = Math.round(Math.max(0, Math.min(100, hsl.l + brightnessDelta)));
   return {
     h: hsl.h,
     s: newS,
@@ -53,10 +53,14 @@ function kmeans(pixels, k = 5, maxIter = 10) {
     if (sampled.length >= sampleSize) break;
   }
 
+  if (sampled.length === 0) return [];
+  k = Math.min(k, sampled.length);
+
   let centroids = sampled.slice(0, k).map(p => [...p]);
 
+  let clusters = [];
   for (let iter = 0; iter < maxIter; iter++) {
-    const clusters = Array.from({ length: k }, () => []);
+    clusters = Array.from({ length: k }, () => []);
     for (const pixel of sampled) {
       let minDist = Infinity, minIdx = 0;
       for (let i = 0; i < k; i++) {
@@ -91,12 +95,13 @@ function kmeans(pixels, k = 5, maxIter = 10) {
     if (!changed) break;
   }
 
-  const results = centroids.map(c => ({
+  const results = centroids.map((c, i) => ({
     hex: rgbToHex(c[0], c[1], c[2]),
-    hsl: rgbToHsl(c[0], c[1], c[2])
+    hsl: rgbToHsl(c[0], c[1], c[2]),
+    count: clusters[i] ? clusters[i].length : 0
   }));
 
-  results.sort((a, b) => b.hsl.s - a.hsl.s || b.hsl.l - a.hsl.l);
+  results.sort((a, b) => b.count - a.count || b.hsl.s - a.hsl.s);
   return results;
 }
 
