@@ -7,7 +7,7 @@
 }
 
 .section-header { display: flex; justify-content: space-between; align-items: center; }
-.section-title { font-size: 28rpx; font-weight: 500; }
+.section-title { font-size: 28rpx; font-weight: 500; color: var(--text-primary); }
 .arrow { font-size: 24rpx; color: var(--text-secondary); }
 
 .ratio-grid {

@@ -17,8 +17,15 @@ Component({
     expanded: false
   },
 
+  lifetimes: {
+    attached() {
+      this._ready = true;
+    }
+  },
+
   methods: {
     onSchemesChange(newVal) {
+      if (!this._ready) return;
       if (newVal.length > 0 && this.data.selectedIndex >= newVal.length) {
         this.setData({ selectedIndex: 0 });
         this.triggerEvent('select', { index: 0, color: newVal[0] });

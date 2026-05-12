@@ -16,8 +16,8 @@
 
     <view class="font-selector">
       <text class="option-label">字体</text>
-      <picker mode="selector" range="{{fonts}}" range-key="label" bindchange="onFontChange">
-        <view class="picker-value">{{fonts[0].label}}</view>
+      <picker mode="selector" range="{{fonts}}" range-key="label" value="{{fontIndex}}" bindchange="onFontChange">
+        <view class="picker-value">{{fonts[fontIndex].label}}</view>
       </picker>
     </view>
 

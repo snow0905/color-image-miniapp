@@ -6,6 +6,15 @@ Component({
     outputRatio: { type: Object, value: { w: 16, h: 9 } }
   },
 
+  lifetimes: {
+    attached() {
+      this._destroyed = false;
+    },
+    detached() {
+      this._destroyed = true;
+    }
+  },
+
   data: {
     expanded: false,
     resolutions: RESOLUTIONS,
@@ -24,6 +33,7 @@ Component({
 
     async onExport() {
       if (this.data.exporting) return;
+      if (this._destroyed) return;
       this.setData({ exporting: true });
 
       try {
@@ -44,12 +54,15 @@ Component({
         wx.showToast({ title: '已保存到相册', icon: 'success' });
       } catch (err) {
         wx.hideLoading();
+        if (this._destroyed) return;
         const msg = (err && err.errMsg) || '';
         if (!msg.includes('auth deny')) {
           wx.showToast({ title: '保存失败，请重试', icon: 'none' });
         }
       } finally {
-        this.setData({ exporting: false });
+        if (!this._destroyed) {
+          this.setData({ exporting: false });
+        }
       }
     }
   }

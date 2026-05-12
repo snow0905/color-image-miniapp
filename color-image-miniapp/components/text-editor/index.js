@@ -10,6 +10,7 @@ Component({
 
   data: {
     expanded: false,
+    fontIndex: 0,
     fonts: [
       { label: '黑体', value: 'sans-serif' },
       { label: '宋体', value: 'serif' },
@@ -30,6 +31,7 @@ Component({
     },
 
     onFontChange(e) {
+      this.setData({ fontIndex: e.detail.value });
       const font = this.data.fonts[e.detail.value];
       this.triggerEvent('fontChange', { fontFamily: font.value });
     },
