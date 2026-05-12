@@ -1,0 +1,95 @@
+<view class="editor-page">
+  <!-- Canvas 预览区 -->
+  <view class="canvas-wrapper">
+    <canvas
+      id="mainCanvas"
+      type="2d"
+      class="preview-canvas"
+      style="width: 100%; height: {{canvasHeight}}px;"
+    />
+
+    <!-- 上传覆盖层（无图片时显示） -->
+    <view
+      wx:if="{{!imagePath}}"
+      class="upload-overlay"
+      bindtap="onChooseImage"
+    >
+      <view class="upload-icon">+</view>
+      <text class="upload-text">上传图片</text>
+      <text class="upload-hint">支持静态图和 Live Photo</text>
+    </view>
+
+    <!-- 分割线拖动条 -->
+    <view
+      wx:if="{{imagePath}}"
+      class="split-handle"
+      style="top: {{splitRatio * 100}}%"
+      bindtouchstart="onSplitTouchStart"
+      bindtouchmove="onSplitTouchMove"
+      bindtouchend="onSplitTouchEnd"
+    >
+      <view class="split-line"></view>
+      <view class="split-knob"></view>
+    </view>
+
+    <!-- 下半区域图片手势操作 -->
+    <view
+      wx:if="{{imagePath}}"
+      class="image-gesture-zone"
+      style="top: {{splitRatio * 100}}%; height: {{(1 - splitRatio) * 100}}%"
+      bindtouchstart="onImageTouchStart"
+      bindtouchmove="onImageTouchMove"
+      bindtouchend="onImageTouchEnd"
+    />
+
+    <!-- 重新选图按钮 -->
+    <view wx:if="{{imagePath}}" class="rechoose-btn" bindtap="onChooseImage">
+      <text>换图</text>
+    </view>
+  </view>
+
+  <!-- 底部操作面板（可滚动） -->
+  <scroll-view
+    class="control-panel"
+    scroll-y
+    enhanced
+    show-scrollbar="{{false}}"
+  >
+    <color-picker
+      colorSchemes="{{colorSchemes}}"
+      selectedIndex="{{selectedColorIndex}}"
+      brightness="{{brightness}}"
+      saturation="{{saturation}}"
+      bind:select="onColorSelect"
+      bind:adjust="onColorAdjust"
+    />
+
+    <text-editor
+      text="{{text}}"
+      fontSize="{{textStyle.size}}"
+      fontColor="{{textStyle.color}}"
+      fontFamily="{{textStyle.font}}"
+      alignment="{{textStyle.alignment}}"
+      template="{{textStyle.template}}"
+      bind:update="onTextUpdate"
+      bind:fontChange="onFontChange"
+      bind:fontSizeChange="onFontSizeChange"
+      bind:colorChange="onTextColorChange"
+      bind:templateChange="onTemplateChange"
+      bind:alignmentChange="onAlignmentChange"
+    />
+
+    <ratio-selector
+      selectedRatio="{{outputRatio}}"
+      bind:change="onRatioChange"
+    />
+
+    <export-panel
+      canvas="{{canvas}}"
+      outputRatio="{{outputRatio}}"
+    />
+
+    <!-- 底部安全区 -->
+    <view class="bottom-safe" />
+  </scroll-view>
+</view>

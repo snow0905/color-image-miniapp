@@ -1,0 +1,115 @@
+.editor-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--bg-primary);
+}
+
+/* Canvas 预览区 */
+.canvas-wrapper {
+  position: relative;
+  width: 100%;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.preview-canvas {
+  display: block;
+  width: 100%;
+}
+
+/* 上传覆盖层 */
+.upload-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(249, 248, 246, 0.9);
+  backdrop-filter: blur(10px);
+}
+
+.upload-icon {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  border: 4rpx dashed #ccc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 56rpx;
+  color: #ccc;
+  margin-bottom: 24rpx;
+}
+
+.upload-text {
+  font-size: 32rpx;
+  color: var(--text-primary);
+  margin-bottom: 8rpx;
+}
+
+.upload-hint {
+  font-size: 24rpx;
+  color: var(--text-secondary);
+}
+
+/* 分割线 */
+.split-handle {
+  position: absolute;
+  left: 0; right: 0;
+  height: 40rpx;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.split-line {
+  position: absolute;
+  left: 0; right: 0;
+  height: 2rpx;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.split-knob {
+  width: 48rpx;
+  height: 12rpx;
+  border-radius: 6rpx;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.15);
+  z-index: 1;
+}
+
+/* 图片手势区 */
+.image-gesture-zone {
+  position: absolute;
+  left: 0; right: 0;
+  z-index: 5;
+}
+
+/* 重新选图按钮 */
+.rechoose-btn {
+  position: absolute;
+  top: 16rpx;
+  right: 16rpx;
+  padding: 8rpx 20rpx;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 24rpx;
+  color: #fff;
+  font-size: 22rpx;
+  z-index: 15;
+}
+
+/* 底部操作面板 */
+.control-panel {
+  flex: 1;
+  padding-top: 16rpx;
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.bottom-safe {
+  height: 32rpx;
+}
