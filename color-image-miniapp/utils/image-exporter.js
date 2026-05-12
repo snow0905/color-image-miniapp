@@ -3,9 +3,14 @@
  */
 
 function exportImage(canvas, width, height) {
+  if (!canvas) return Promise.reject(new Error('Canvas node is required'));
+
   return new Promise((resolve, reject) => {
-    wx.canvasToTempFilePath({
-      canvas: canvas,
+    canvas.toTempFilePath({
+      x: 0,
+      y: 0,
+      width: width,
+      height: height,
       destWidth: width,
       destHeight: height,
       fileType: 'jpg',
@@ -17,12 +22,15 @@ function exportImage(canvas, width, height) {
 }
 
 function saveToPhotosAlbum(filePath) {
+  if (!filePath) return Promise.reject(new Error('File path is required'));
+
   return new Promise((resolve, reject) => {
     wx.saveImageToPhotosAlbum({
       filePath: filePath,
       success: () => resolve(),
       fail: (err) => {
-        if (err.errMsg.includes('auth deny') || err.errMsg.includes('authorize')) {
+        const msg = (err && err.errMsg) || '';
+        if (msg.includes('auth deny') || msg.includes('authorize')) {
           wx.showModal({
             title: '需要相册权限',
             content: '请在设置中允许小程序访问你的相册',
