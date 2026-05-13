@@ -1,7 +1,6 @@
 <view class="ratio-selector">
-  <view class="section-header" bindtap="onToggleExpand">
+  <view class="section-header">
     <text class="section-title">图片比例</text>
-    <text class="arrow">{{expanded ? '▾' : '▸'}}</text>
   </view>
 
   <view wx:if="{{expanded}}" class="ratio-grid">

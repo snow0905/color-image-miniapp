@@ -1,9 +1,5 @@
 .color-picker {
-  padding: 24rpx;
-  background: var(--bg-card);
-  border-radius: var(--radius-lg);
-  margin: 16rpx 24rpx;
-  box-shadow: var(--shadow-card);
+  padding: 24rpx 32rpx;
 }
 
 .section-header {

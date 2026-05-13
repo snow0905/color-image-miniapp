@@ -1,0 +1,37 @@
+<view class="home-page">
+  <!-- 示例图轮播 -->
+  <view class="swiper-container">
+    <swiper
+      class="example-swiper"
+      autoplay
+      circular
+      interval="3000"
+      duration="800"
+      indicator-dots
+      indicator-color="rgba(255,255,255,0.3)"
+      indicator-active-color="#fff"
+    >
+      <swiper-item wx:for="{{examples}}" wx:key="index">
+        <view class="example-card">
+          <view class="example-top" style="background-color: {{item.top}}"></view>
+          <view class="example-split"></view>
+          <view class="example-bottom" style="background-color: {{item.bottom}}"></view>
+        </view>
+      </swiper-item>
+    </swiper>
+  </view>
+
+  <!-- 文案区域 -->
+  <view class="hero-section">
+    <text class="hero-title">用色彩，定格美好</text>
+    <text class="hero-desc">智能提取照片主色调，生成你的专属色彩照片</text>
+  </view>
+
+  <!-- 底部导入按钮 -->
+  <view class="import-section">
+    <view class="import-btn" bindtap="onImport">
+      <text class="import-icon">+</text>
+      <text class="import-text">选择照片开始制作</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,115 @@
+.home-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: linear-gradient(180deg, #F9F8F6 0%, #F0EEEA 100%);
+  overflow: hidden;
+}
+
+/* 轮播区 */
+.swiper-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60rpx 40rpx 0;
+}
+
+.example-swiper {
+  width: 100%;
+  height: 520rpx;
+}
+
+.example-card {
+  width: 100%;
+  height: 100%;
+  border-radius: 28rpx;
+  overflow: hidden;
+  box-shadow: 0 12rpx 48rpx rgba(0, 0, 0, 0.08);
+}
+
+.example-top {
+  height: 50%;
+}
+
+.example-split {
+  height: 6rpx;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.example-bottom {
+  height: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.example-bottom::after {
+  content: '';
+  position: absolute;
+  width: 60%;
+  height: 60%;
+  border: 4rpx dashed rgba(255, 255, 255, 0.3);
+  border-radius: 16rpx;
+}
+
+/* 文案区 */
+.hero-section {
+  text-align: center;
+  padding: 40rpx 60rpx;
+}
+
+.hero-title {
+  display: block;
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #333;
+  letter-spacing: 4rpx;
+  margin-bottom: 16rpx;
+}
+
+.hero-desc {
+  display: block;
+  font-size: 26rpx;
+  color: #999;
+  letter-spacing: 2rpx;
+}
+
+/* 导入按钮区 */
+.import-section {
+  padding: 0 60rpx 80rpx;
+  padding-bottom: calc(80rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(80rpx + env(safe-area-inset-bottom));
+}
+
+.import-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  height: 100rpx;
+  background: linear-gradient(135deg, #F2A7B3 0%, #C9B8D4 100%);
+  border-radius: 50rpx;
+  box-shadow: 0 12rpx 36rpx rgba(242, 167, 179, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.import-btn:active {
+  transform: scale(0.97);
+  box-shadow: 0 8rpx 24rpx rgba(242, 167, 179, 0.25);
+}
+
+.import-icon {
+  font-size: 48rpx;
+  color: #fff;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.import-text {
+  font-size: 32rpx;
+  color: #fff;
+  font-weight: 500;
+  letter-spacing: 2rpx;
+}

@@ -9,7 +9,7 @@ Component({
   },
 
   data: {
-    expanded: false,
+    expanded: true,
     fontIndex: 0,
     fonts: [
       { label: '黑体', value: 'sans-serif' },

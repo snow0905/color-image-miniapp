@@ -1,5 +1,6 @@
 const { extractColors, adjustColor } = require('../../utils/color-extractor');
 const { render } = require('../../utils/canvas-renderer');
+const { exportImage, saveToPhotosAlbum, RESOLUTIONS } = require('../../utils/image-exporter');
 
 Page({
   data: {
@@ -30,16 +31,43 @@ Page({
 
     // Canvas
     canvasWidth: 375,
-    canvasHeight: 211,
+    canvasHeight: 667,
     canvasReady: false,
 
     // 手势
     isDraggingSplit: false,
-    isTransformingImage: false
+    isTransformingImage: false,
+
+    // 底部面板
+    activePanel: '',       // 'text' | 'ratio' | 'color' | ''
+    panelHeight: 0,
+
+    // 导出
+    showExport: false,
+    resolutions: RESOLUTIONS,
+    selectedResIndex: 0,
+    exporting: false,
+
+    // 状态栏高度
+    statusBarHeight: 44
+  },
+
+  onLoad(options) {
+    const sysInfo = getApp().globalData.systemInfo;
+    this.setData({ statusBarHeight: sysInfo.statusBarHeight || 44 });
+
+    if (options.imagePath) {
+      const imagePath = decodeURIComponent(options.imagePath);
+      this.setData({ imagePath });
+    }
   },
 
   onReady() {
-    this.initCanvas();
+    this.initCanvas(() => {
+      if (this.data.imagePath) {
+        this.processImage(this.data.imagePath);
+      }
+    });
     wx.onWindowResize(() => {
       this.resizeCanvas();
     });
@@ -49,7 +77,8 @@ Page({
     wx.offWindowResize();
   },
 
-  initCanvas() {
+  // ===== Canvas 初始化 =====
+  initCanvas(callback) {
     const query = wx.createSelectorQuery();
     query.select('#mainCanvas')
       .fields({ node: true, size: true })
@@ -80,21 +109,18 @@ Page({
           canvasReady: true
         }, () => {
           this.refreshCanvas();
+          if (callback) callback();
         });
       });
   },
 
-  // 根据当前比例和 wrapper 宽度重新计算 Canvas 尺寸
   resizeCanvas() {
     const query = wx.createSelectorQuery();
-    query.select('.canvas-wrapper').boundingClientRect((wrapperRect) => {
-      if (!wrapperRect) return;
-      const width = wrapperRect.width;
-      const ratio = this.data.outputRatio;
-      const height = Math.round(width * (ratio.h / ratio.w));
-
+    query.select('.canvas-area').boundingClientRect((rect) => {
+      if (!rect) return;
+      const width = rect.width;
+      const height = rect.height;
       this.setData({ canvasWidth: width, canvasHeight: height }, () => {
-        // 更新 Canvas 物理像素尺寸
         const query2 = wx.createSelectorQuery();
         query2.select('#mainCanvas')
           .fields({ node: true, size: true })
@@ -139,26 +165,11 @@ Page({
     });
   },
 
-  // ===== 图片上传 =====
-  async onChooseImage() {
+  // ===== 图片处理 =====
+  async processImage(imagePath) {
+    wx.showLoading({ title: '分析颜色中...' });
     try {
-      const res = await wx.chooseMedia({
-        count: 1,
-        mediaType: ['image'],
-        sourceType: ['album', 'camera'],
-        sizeType: ['compressed']
-      });
-
-      const tempFilePath = res.tempFiles[0].tempFilePath;
-
-      this.setData({
-        imagePath: tempFilePath,
-        imageTransform: { scale: 1, offsetX: 0, offsetY: 0 }
-      });
-
-      wx.showLoading({ title: '分析颜色中...' });
-
-      const colors = await extractColors(tempFilePath, 5);
+      const colors = await extractColors(imagePath, 5);
       const schemes = colors.map(c => ({ hex: c.hex, hsl: c.hsl }));
 
       if (schemes.length === 0) {
@@ -179,9 +190,20 @@ Page({
       });
     } catch (err) {
       wx.hideLoading();
-      if (err.errMsg && err.errMsg.includes('cancel')) return;
       wx.showToast({ title: '图片加载失败，请重试', icon: 'none' });
     }
+  },
+
+  // ===== 底部面板 =====
+  onTogglePanel(e) {
+    const panel = e.currentTarget.dataset.panel;
+    this.setData({
+      activePanel: this.data.activePanel === panel ? '' : panel
+    });
+  },
+
+  onClosePanel() {
+    this.setData({ activePanel: '' });
   },
 
   // ===== 配色事件 =====
@@ -228,8 +250,76 @@ Page({
   // ===== 比例事件 =====
   onRatioChange(e) {
     this.setData({ outputRatio: e.detail.ratio }, () => {
-      this.resizeCanvas();
+      this.refreshCanvas();
     });
+  },
+
+  // ===== 导出 =====
+  onToggleExport() {
+    this.setData({ showExport: !this.data.showExport });
+  },
+
+  onSelectResolution(e) {
+    this.setData({ selectedResIndex: e.detail.value });
+  },
+
+  async onExport() {
+    if (this.data.exporting) return;
+    this.setData({ exporting: true });
+
+    try {
+      const res = this.data.resolutions[this.data.selectedResIndex];
+      const ratio = this.data.outputRatio;
+      let width = res.width;
+      let height = res.height;
+
+      if (ratio.w !== 16 || ratio.h !== 9) {
+        height = Math.round(width * (ratio.h / ratio.w));
+      }
+
+      wx.showLoading({ title: '生成中...' });
+      const filePath = await exportImage(this.canvas, width, height);
+      wx.hideLoading();
+
+      await saveToPhotosAlbum(filePath);
+      wx.showToast({ title: '已保存到相册', icon: 'success' });
+      this.setData({ showExport: false });
+    } catch (err) {
+      wx.hideLoading();
+      const msg = (err && err.errMsg) || '';
+      if (!msg.includes('auth deny')) {
+        wx.showToast({ title: '保存失败，请重试', icon: 'none' });
+      }
+    } finally {
+      this.setData({ exporting: false });
+    }
+  },
+
+  // ===== 换图 =====
+  async onChangeImage() {
+    try {
+      const res = await wx.chooseMedia({
+        count: 1,
+        mediaType: ['image'],
+        sourceType: ['album', 'camera'],
+        sizeType: ['compressed']
+      });
+
+      const tempFilePath = res.tempFiles[0].tempFilePath;
+      this.setData({
+        imagePath: tempFilePath,
+        imageTransform: { scale: 1, offsetX: 0, offsetY: 0 }
+      });
+      this.processImage(tempFilePath);
+    } catch (err) {
+      if (err.errMsg && err.errMsg.includes('cancel')) return;
+      wx.showToast({ title: '图片加载失败，请重试', icon: 'none' });
+    }
+  },
+
+  // ===== 返回 =====
+  onBack() {
+    wx.navigateBack();
   },
 
   // ===== 分割线拖动 =====
@@ -240,14 +330,13 @@ Page({
   onSplitTouchMove(e) {
     if (!this.data.isDraggingSplit) return;
 
-    // 节流：限制更新频率 ~30fps
     const now = Date.now();
     if (this._lastSplitUpdate && now - this._lastSplitUpdate < 33) return;
     this._lastSplitUpdate = now;
 
     const touch = e.touches[0];
     const query = wx.createSelectorQuery();
-    query.select('.canvas-wrapper').boundingClientRect((rect) => {
+    query.select('.canvas-area').boundingClientRect((rect) => {
       if (!rect) return;
       const relativeY = touch.clientY - rect.top;
       const ratio = Math.max(0.2, Math.min(0.8, relativeY / rect.height));

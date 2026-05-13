@@ -1,7 +1,6 @@
 <view class="text-editor">
-  <view class="section-header" bindtap="onToggleExpand">
+  <view class="section-header">
     <text class="section-title">文字编辑</text>
-    <text class="arrow">{{expanded ? '▾' : '▸'}}</text>
   </view>
 
   <view wx:if="{{expanded}}" class="editor-body">

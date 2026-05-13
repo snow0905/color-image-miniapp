@@ -1,7 +1,6 @@
 <view class="color-picker">
-  <view class="section-header" bindtap="onToggleExpand">
+  <view class="section-header">
     <text class="section-title">配色方案</text>
-    <text class="arrow">{{expanded ? '▾' : '▸'}}</text>
   </view>
 
   <view class="color-dots" wx:if="{{expanded}}">

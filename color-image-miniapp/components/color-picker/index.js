@@ -14,7 +14,7 @@ Component({
   },
 
   data: {
-    expanded: false
+    expanded: true
   },
 
   lifetimes: {

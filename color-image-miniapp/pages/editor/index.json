@@ -1,10 +1,9 @@
 {
   "usingComponents": {
-    "color-picker": "../../components/color-picker/index",
-    "text-editor": "../../components/text-editor/index",
-    "ratio-selector": "../../components/ratio-selector/index",
-    "export-panel": "../../components/export-panel/index"
+    "color-picker": "/components/color-picker/index",
+    "text-editor": "/components/text-editor/index",
+    "ratio-selector": "/components/ratio-selector/index"
   },
-  "navigationBarTitleText": "色彩图片",
-  "disableScroll": false
+  "navigationStyle": "custom",
+  "disableScroll": true
 }

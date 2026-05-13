@@ -4,7 +4,7 @@ Component({
   },
 
   data: {
-    expanded: false,
+    expanded: true,
     ratios: [
       { label: '16:9 (默认)', w: 16, h: 9 },
       { label: '1:1', w: 1, h: 1 },
