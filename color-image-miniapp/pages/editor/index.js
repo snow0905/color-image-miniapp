@@ -40,6 +40,13 @@ Page({
 
   onReady() {
     this.initCanvas();
+    wx.onWindowResize(() => {
+      this.resizeCanvas();
+    });
+  },
+
+  onUnload() {
+    wx.offWindowResize();
   },
 
   initCanvas() {
@@ -75,6 +82,35 @@ Page({
           this.refreshCanvas();
         });
       });
+  },
+
+  // 根据当前比例和 wrapper 宽度重新计算 Canvas 尺寸
+  resizeCanvas() {
+    const query = wx.createSelectorQuery();
+    query.select('.canvas-wrapper').boundingClientRect((wrapperRect) => {
+      if (!wrapperRect) return;
+      const width = wrapperRect.width;
+      const ratio = this.data.outputRatio;
+      const height = Math.round(width * (ratio.h / ratio.w));
+
+      this.setData({ canvasWidth: width, canvasHeight: height }, () => {
+        // 更新 Canvas 物理像素尺寸
+        const query2 = wx.createSelectorQuery();
+        query2.select('#mainCanvas')
+          .fields({ node: true, size: true })
+          .exec((res2) => {
+            if (!res2[0]) return;
+            const canvas = res2[0].node;
+            const dpr = getApp().globalData.pixelRatio;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            this.canvas = canvas;
+            this.refreshCanvas();
+          });
+      });
+    }).exec();
   },
 
   refreshCanvas() {
@@ -191,7 +227,9 @@ Page({
 
   // ===== 比例事件 =====
   onRatioChange(e) {
-    this.setData({ outputRatio: e.detail.ratio }, () => this.refreshCanvas());
+    this.setData({ outputRatio: e.detail.ratio }, () => {
+      this.resizeCanvas();
+    });
   },
 
   // ===== 分割线拖动 =====
