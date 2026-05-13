@@ -79,6 +79,7 @@ Page({
 
   refreshCanvas() {
     if (!this.canvas || !this.data.canvasReady) return;
+    if (!this.data.selectedColor) return;
 
     const currentColor = adjustColor(
       this.data.selectedColor.hsl,
@@ -97,6 +98,8 @@ Page({
       outputRatio: this.data.outputRatio,
       canvasWidth: this.data.canvasWidth,
       canvasHeight: this.data.canvasHeight
+    }).catch(() => {
+      wx.showToast({ title: '渲染失败，请重试', icon: 'none' });
     });
   },
 
@@ -121,6 +124,12 @@ Page({
 
       const colors = await extractColors(tempFilePath, 5);
       const schemes = colors.map(c => ({ hex: c.hex, hsl: c.hsl }));
+
+      if (schemes.length === 0) {
+        wx.hideLoading();
+        wx.showToast({ title: '未能提取颜色，请换一张图片', icon: 'none' });
+        return;
+      }
 
       this.setData({
         colorSchemes: schemes,
@@ -192,6 +201,12 @@ Page({
 
   onSplitTouchMove(e) {
     if (!this.data.isDraggingSplit) return;
+
+    // 节流：限制更新频率 ~30fps
+    const now = Date.now();
+    if (this._lastSplitUpdate && now - this._lastSplitUpdate < 33) return;
+    this._lastSplitUpdate = now;
+
     const touch = e.touches[0];
     const query = wx.createSelectorQuery();
     query.select('.canvas-wrapper').boundingClientRect((rect) => {
@@ -204,6 +219,7 @@ Page({
 
   onSplitTouchEnd() {
     this.setData({ isDraggingSplit: false });
+    this._lastSplitUpdate = null;
   },
 
   // ===== 图片手势（下半区域） =====
@@ -212,6 +228,7 @@ Page({
       this.setData({ isTransformingImage: true });
     } else if (e.touches.length === 1) {
       this._lastTouch = e.touches[0];
+      this.setData({ isTransformingImage: true });
     }
   },
 
