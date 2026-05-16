@@ -6,5 +6,9 @@
   "background_color": "#fefaf3",
   "theme_color": "#fefaf3",
   "description": "一个简洁的备忘录 PWA 应用",
-  "icons": []
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "lang": "zh-CN"
 }

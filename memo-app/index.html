@@ -92,6 +92,11 @@
     <canvas class="confetti-canvas" id="confettiCanvas" aria-hidden="true"></canvas>
   </div>
 
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
