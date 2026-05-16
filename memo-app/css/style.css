@@ -121,6 +121,11 @@ button {
   color: var(--canvas);
 }
 
+.view-tab:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 /* === Sub Tabs === */
 .sub-tabs {
   display: flex;
@@ -146,6 +151,11 @@ button {
 .sub-tab--active {
   background: var(--ink);
   color: var(--canvas);
+}
+
+.sub-tab:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 /* === Content Area === */
@@ -242,6 +252,11 @@ button {
   border-color: var(--muted);
 }
 
+.card__check:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 .card--done .card__check {
   background: var(--color-mint);
   border-color: var(--color-mint);
@@ -294,6 +309,11 @@ button {
 .fab:active {
   transform: translateX(-50%) scale(0.94);
   box-shadow: 0 2px 8px rgba(31, 29, 25, 0.12);
+}
+
+.fab:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 /* === Drawer Overlay === */
@@ -370,6 +390,11 @@ button {
 
 .drawer__close:active {
   background: var(--surface);
+}
+
+.drawer__close:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .drawer__body {
@@ -496,6 +521,11 @@ button {
   opacity: 0.8;
 }
 
+.btn-save:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 /* === Calendar === */
 .calendar-container {
   padding: 0 var(--space-lg);
@@ -536,6 +566,11 @@ button {
   background: var(--surface);
 }
 
+.calendar__nav:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 .calendar__grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -570,6 +605,11 @@ button {
 
 .calendar__day:hover {
   background: var(--surface);
+}
+
+.calendar__day:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
 }
 
 .calendar__day--other {
@@ -632,5 +672,12 @@ button {
   .app {
     border-left: 1px solid var(--hairline);
     border-right: 1px solid var(--hairline);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
   }
 }
