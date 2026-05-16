@@ -1,0 +1,10 @@
+{
+  "name": "备忘录",
+  "short_name": "备忘",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fefaf3",
+  "theme_color": "#fefaf3",
+  "description": "一个简洁的备忘录 PWA 应用",
+  "icons": []
+}

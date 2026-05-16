@@ -58,31 +58,33 @@
         <button class="drawer__close" id="drawerClose" aria-label="关闭">&times;</button>
       </div>
       <div class="drawer__body">
-        <label class="field">
-          <span class="field__label">事项标题</span>
-          <input type="text" class="field__input" id="formTitle" placeholder="输入标题..." maxlength="200" required>
-        </label>
-        <div class="field-row">
-          <label class="field field--half">
-            <span class="field__label">执行日期</span>
-            <input type="date" class="field__input" id="formDate" required>
+        <form id="memoForm">
+          <label class="field">
+            <span class="field__label">事项标题</span>
+            <input type="text" class="field__input" id="formTitle" placeholder="输入标题..." maxlength="200" required>
           </label>
-          <label class="field field--half">
-            <span class="field__label">执行时间</span>
-            <input type="time" class="field__input" id="formTime" required>
-          </label>
-        </div>
-        <fieldset class="color-picker">
-          <legend class="field__label">颜色标签</legend>
-          <div class="color-picker__options">
-            <label class="color-option"><input type="radio" name="color" value="peach" checked><span class="color-dot color-dot--peach"></span><span class="color-name">桃</span></label>
-            <label class="color-option"><input type="radio" name="color" value="mint"><span class="color-dot color-dot--mint"></span><span class="color-name">薄</span></label>
-            <label class="color-option"><input type="radio" name="color" value="lavender"><span class="color-dot color-dot--lavender"></span><span class="color-name">薰</span></label>
-            <label class="color-option"><input type="radio" name="color" value="sky"><span class="color-dot color-dot--sky"></span><span class="color-name">天</span></label>
-            <label class="color-option"><input type="radio" name="color" value="warm"><span class="color-dot color-dot--warm"></span><span class="color-name">暖</span></label>
+          <div class="field-row">
+            <label class="field field--half">
+              <span class="field__label">执行日期</span>
+              <input type="date" class="field__input" id="formDate" required>
+            </label>
+            <label class="field field--half">
+              <span class="field__label">执行时间</span>
+              <input type="time" class="field__input" id="formTime" required>
+            </label>
           </div>
-        </fieldset>
-        <button class="btn-save" id="btnSave" disabled>保存</button>
+          <fieldset class="color-picker">
+            <legend class="field__label">颜色标签</legend>
+            <div class="color-picker__options">
+              <label class="color-option"><input type="radio" name="color" value="peach" checked><span class="color-dot color-dot--peach"></span><span class="color-name">桃</span></label>
+              <label class="color-option"><input type="radio" name="color" value="mint"><span class="color-dot color-dot--mint"></span><span class="color-name">薄</span></label>
+              <label class="color-option"><input type="radio" name="color" value="lavender"><span class="color-dot color-dot--lavender"></span><span class="color-name">薰</span></label>
+              <label class="color-option"><input type="radio" name="color" value="sky"><span class="color-dot color-dot--sky"></span><span class="color-name">天</span></label>
+              <label class="color-option"><input type="radio" name="color" value="warm"><span class="color-dot color-dot--warm"></span><span class="color-name">暖</span></label>
+            </div>
+          </fieldset>
+          <button type="submit" class="btn-save" id="btnSave" disabled>保存</button>
+        </form>
       </div>
     </div>
 
