@@ -29,7 +29,7 @@ export function getIncompleteByDates(dates) {
 
 export function getCompletedRecent() {
   const cutoff = daysAgo(3);
-  return read().filter(item => item.completed && item.dueDate >= cutoff);
+  return read().filter(item => item.completed && item.completedAt && item.completedAt.slice(0, 10) >= cutoff);
 }
 
 export function add(item) {
