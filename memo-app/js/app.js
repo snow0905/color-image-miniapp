@@ -14,43 +14,47 @@ const $$ = (sel) => document.querySelectorAll(sel);
 
 function init() {
   try {
-  rollover();
-  cleanup();
-
-  // View tabs
-  $$('.view-tab').forEach(btn => {
-    btn.addEventListener('click', () => switchView(btn.dataset.view));
-  });
-
-  // Sub tabs
-  $$('.sub-tab').forEach(btn => {
-    btn.addEventListener('click', () => switchSubTab(btn.dataset.subtab));
-  });
-
-  // FAB
-  $('#fabBtn').addEventListener('click', () => openForm(null));
-
-  // Listen for card toggle to re-render
-  $('#content').addEventListener('card-toggled', () => {
     rollover();
     cleanup();
-    renderContent();
-  });
 
-  // Re-render on data changes
-  window.addEventListener('items-changed', () => {
-    rollover();
-    cleanup();
+    // Calendar toggle button
+    $('#calToggle').addEventListener('click', () => {
+      if (currentView === 'list') {
+        switchView('calendar');
+      } else {
+        switchView('list');
+      }
+    });
+
+    // Sub tabs
+    $$('.sub-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchSubTab(btn.dataset.subtab));
+    });
+
+    // FAB
+    $('#fabBtn').addEventListener('click', () => openForm(null));
+
+    // Listen for card toggle to re-render
+    $('#content').addEventListener('card-toggled', () => {
+      rollover();
+      cleanup();
+      renderContent();
+    });
+
+    // Re-render on data changes
+    window.addEventListener('items-changed', () => {
+      rollover();
+      cleanup();
+      renderCurrent();
+    });
+
+    // Initialize notifications
+    initNotifications().then(() => {
+      scanAndReschedule();
+      setInterval(() => scanAndReschedule(), 10 * 60 * 1000);
+    }).catch(() => {});
+
     renderCurrent();
-  });
-
-  // Initialize notifications
-  initNotifications().then(() => {
-    scanAndReschedule();
-    setInterval(() => scanAndReschedule(), 10 * 60 * 1000);
-  }).catch(() => {});
-
-  renderCurrent();
   } catch (e) {
     document.getElementById('content').innerHTML =
       '<div class="empty-state"><div class="empty-state__text">加载失败，请刷新页面重试</div></div>';
@@ -60,9 +64,9 @@ function init() {
 
 function switchView(view) {
   currentView = view;
-  $$('.view-tab').forEach(b => {
-    b.classList.toggle('view-tab--active', b.dataset.view === view);
-  });
+  const calBtn = $('#calToggle');
+  calBtn.classList.toggle('header__cal-btn--active', view === 'calendar');
+  calBtn.setAttribute('aria-label', view === 'calendar' ? '列表视图' : '日历视图');
 
   const subTabs = $('#subTabs');
   const calContainer = $('#calendarContainer');

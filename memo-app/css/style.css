@@ -85,6 +85,7 @@ button {
   height: var(--header-h);
   display: flex;
   align-items: center;
+  justify-content: space-between;
 }
 
 .header__title {
@@ -95,33 +96,31 @@ button {
   letter-spacing: -0.3px;
 }
 
-/* === View Tabs === */
-.view-tabs {
+.header__cal-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   display: flex;
-  gap: var(--space-xs);
-  padding: 0 var(--space-lg);
-  margin-bottom: var(--space-sm);
+  align-items: center;
+  justify-content: center;
+  color: var(--body);
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-.view-tab {
-  flex: 1;
-  padding: 10px 0;
-  font-family: var(--font-display);
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--muted);
+.header__cal-btn:hover {
   background: var(--surface);
-  border-radius: var(--rounded-pill);
-  text-align: center;
-  transition: all 0.2s ease;
 }
 
-.view-tab--active {
+.header__cal-btn:active {
+  background: var(--hairline);
+}
+
+.header__cal-btn--active {
   background: var(--ink);
   color: var(--canvas);
 }
 
-.view-tab:focus-visible {
+.header__cal-btn:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
