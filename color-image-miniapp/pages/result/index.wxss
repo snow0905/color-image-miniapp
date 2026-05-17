@@ -1,0 +1,118 @@
+.result-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: linear-gradient(180deg, #F9F8F6 0%, #F0EEEA 100%);
+  overflow: hidden;
+}
+
+/* 成功横幅 */
+.success-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  padding: 32rpx 0;
+  flex-shrink: 0;
+}
+
+.success-icon {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #A8D5BA 0%, #7BC89C 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  color: #fff;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.success-text {
+  font-size: 30rpx;
+  color: #7BC89C;
+  font-weight: 500;
+  letter-spacing: 2rpx;
+}
+
+/* 作品预览 */
+.preview-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx;
+  min-height: 0;
+}
+
+.preview-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 24rpx;
+  box-shadow: 0 12rpx 48rpx rgba(0, 0, 0, 0.1);
+}
+
+/* 底部按钮 */
+.bottom-actions {
+  flex-shrink: 0;
+  display: flex;
+  gap: 24rpx;
+  padding: 40rpx 48rpx;
+  padding-bottom: calc(40rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
+}
+
+.action-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  height: 96rpx;
+  border-radius: 48rpx;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.action-btn:active {
+  transform: scale(0.97);
+}
+
+.btn-outline {
+  background: #fff;
+  border: 2rpx solid #E8E4DF;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.04);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #F2A7B3 0%, #C9B8D4 100%);
+  box-shadow: 0 8rpx 28rpx rgba(242, 167, 179, 0.35);
+}
+
+.btn-icon {
+  font-size: 32rpx;
+  line-height: 1;
+}
+
+.btn-outline .btn-icon {
+  color: #999;
+}
+
+.btn-primary .btn-icon {
+  color: #fff;
+}
+
+.btn-text {
+  font-size: 28rpx;
+  font-weight: 500;
+  letter-spacing: 2rpx;
+}
+
+.btn-outline .btn-text {
+  color: #666;
+}
+
+.btn-primary .btn-text {
+  color: #fff;
+}

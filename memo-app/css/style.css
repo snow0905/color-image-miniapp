@@ -361,46 +361,14 @@ button {
   pointer-events: none;
 }
 
-.drawer__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-lg);
-  border-bottom: 1px solid var(--hairline);
-}
-
-.drawer__title {
-  font-family: var(--font-display);
-  font-size: 1.0625rem;
-  font-weight: 600;
-}
-
-.drawer__close {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.25rem;
-  color: var(--muted);
-  transition: background 0.15s ease;
-}
-
-.drawer__close:active {
-  background: var(--surface);
-}
-
-.drawer__close:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-
 .drawer__body {
   padding: var(--space-lg);
+}
+
+#memoForm {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
+  gap: var(--space-xxl);
 }
 
 /* === Form Fields === */
@@ -437,6 +405,13 @@ button {
   color: var(--muted);
 }
 
+.field__textarea {
+  resize: none;
+  overflow: hidden;
+  min-height: 46px;
+  line-height: 1.5;
+}
+
 .field-row {
   display: flex;
   gap: var(--space-md);
@@ -444,6 +419,116 @@ button {
 
 .field--half {
   flex: 1;
+}
+
+/* === Scroll Time Picker === */
+.time-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--rounded-md);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+  text-align: center;
+}
+
+.time-display:focus,
+.time-display:active {
+  border-color: var(--ink);
+}
+
+.time-picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 140px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--rounded-md);
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  margin-top: var(--space-xs);
+}
+
+.time-picker[hidden] {
+  display: none;
+}
+
+.time-picker__column {
+  flex: 1;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.time-picker__list {
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding: 50px 0;
+  scrollbar-width: none;
+}
+
+.time-picker__list::-webkit-scrollbar {
+  display: none;
+}
+
+.time-picker__item {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  color: var(--muted);
+  scroll-snap-align: center;
+  cursor: pointer;
+}
+
+.time-picker__item--active {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 1.1875rem;
+}
+
+.time-picker__sep {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--ink);
+  flex-shrink: 0;
+  margin-top: -1px;
+}
+
+.time-picker::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, var(--surface) 0%, transparent 30%, transparent 70%, var(--surface) 100%);
+  pointer-events: none;
+}
+
+.time-picker__indicator {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 50%;
+  height: 40px;
+  transform: translateY(-50%);
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  pointer-events: none;
 }
 
 /* === Color Picker === */
@@ -497,23 +582,54 @@ button {
   font-family: var(--font-display);
 }
 
-/* === Save Button === */
-.btn-save {
-  width: 100%;
+/* === Form Actions === */
+.form-actions {
+  display: flex;
+  gap: var(--space-md);
+  margin-top: var(--space-sm);
+}
+
+.btn-cancel {
+  flex: 1;
   padding: 14px;
-  background: var(--ink);
+  background: var(--surface);
+  color: var(--body);
+  border: 1px solid var(--hairline);
+  border-radius: var(--rounded-md);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: background 0.15s ease;
+}
+
+.btn-cancel:active {
+  background: var(--hairline);
+}
+
+.btn-cancel:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.btn-save {
+  flex: 1;
+  padding: 14px;
+  background: var(--muted);
   color: var(--canvas);
   border-radius: var(--rounded-md);
   font-family: var(--font-display);
   font-size: 0.9375rem;
   font-weight: 600;
-  transition: opacity 0.15s ease;
-  margin-top: var(--space-sm);
+  transition: background 0.2s ease, opacity 0.15s ease;
 }
 
 .btn-save:disabled {
-  opacity: 0.35;
+  opacity: 0.5;
   cursor: not-allowed;
+}
+
+.btn-save:not(:disabled) {
+  background: #7dbf9a;
 }
 
 .btn-save:not(:disabled):active {

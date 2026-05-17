@@ -16,6 +16,7 @@
 /* Canvas 区域 */
 .canvas-area {
   flex: 1;
+  min-height: 0;
   position: relative;
   display: flex;
   align-items: center;
@@ -92,10 +93,16 @@
   z-index: 5;
 }
 
+/* 文字拖动区 */
+.text-gesture-zone {
+  position: absolute;
+  left: 0; right: 0;
+  z-index: 5;
+}
+
 /* 顶部浮动栏 */
 .top-bar {
   position: absolute;
-  top: 0;
   left: 0;
   right: 0;
   display: flex;
@@ -139,87 +146,16 @@
   font-weight: 500;
 }
 
-/* 导出浮层 */
-.export-overlay {
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.export-popup {
-  width: 560rpx;
-  padding: 48rpx 40rpx;
-  background: #fff;
-  border-radius: 28rpx;
-  box-shadow: 0 16rpx 64rpx rgba(0,0,0,0.2);
-}
-
-.export-title {
-  display: block;
-  font-size: 34rpx;
-  font-weight: 600;
-  color: #333;
-  margin-bottom: 32rpx;
-  text-align: center;
-}
-
-.res-selector {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 36rpx;
-  padding: 0 8rpx;
-}
-
-.res-label {
-  font-size: 28rpx;
-  color: #666;
-}
-
-.res-value {
-  font-size: 28rpx;
-  color: #F2A7B3;
-  padding: 12rpx 28rpx;
-  background: #FFF5F5;
-  border-radius: 24rpx;
-  font-weight: 500;
-}
-
-.save-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 88rpx;
-  background: linear-gradient(135deg, #F2A7B3, #C9B8D4);
-  border-radius: 44rpx;
-  color: #fff;
-  font-size: 30rpx;
-  font-weight: 500;
-  box-shadow: 0 8rpx 28rpx rgba(242, 167, 179, 0.3);
-}
-
-.save-btn.disabled {
-  opacity: 0.6;
-}
-
 /* 底部工具栏 */
 .bottom-toolbar {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-around;
   padding: 16rpx 32rpx;
   padding-bottom: calc(16rpx + constant(safe-area-inset-bottom));
   padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, rgba(26,26,26,0) 0%, rgba(26,26,26,0.9) 30%);
-  z-index: 15;
+  background: rgba(26, 26, 26, 0.95);
 }
 
 .toolbar-item {
@@ -255,7 +191,7 @@
   bottom: 0;
   left: 0;
   right: 0;
-  max-height: 60vh;
+  max-height: 55vh;
   background: #fff;
   border-radius: 28rpx 28rpx 0 0;
   z-index: 25;
@@ -272,11 +208,47 @@
   padding: 8rpx 0;
 }
 
-/* 面板遮罩 */
+/* 吸色模式覆盖层 */
+.eyedropper-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.eyedropper-cursor {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  border: 4rpx solid #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 24rpx rgba(0,0,0,0.3);
+  margin-bottom: 20rpx;
+}
+
+.eyedropper-crosshair {
+  font-size: 40rpx;
+  color: #fff;
+  font-weight: 300;
+}
+
+.eyedropper-hint {
+  font-size: 26rpx;
+  color: #fff;
+  text-shadow: 0 2rpx 8rpx rgba(0,0,0,0.5);
+}
+
+/* 面板打开时的透明遮罩（仅用于点击关闭，无视觉蒙层） */
 .panel-mask {
   position: absolute;
-  top: 0; left: 0; right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.4);
-  z-index: 22;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 12;
+  background: transparent;
 }
+

@@ -1,15 +1,15 @@
 Component({
   properties: {
-    selectedRatio: { type: Object, value: { w: 16, h: 9 } }
+    selectedRatio: { type: Object, value: { w: 3, h: 4 } }
   },
 
   data: {
     expanded: true,
     ratios: [
-      { label: '16:9 (默认)', w: 16, h: 9 },
+      { label: '3:4 (默认)', w: 3, h: 4 },
       { label: '1:1', w: 1, h: 1 },
       { label: '4:3', w: 4, h: 3 },
-      { label: '3:4', w: 3, h: 4 },
+      { label: '16:9', w: 16, h: 9 },
       { label: '9:16', w: 9, h: 16 },
       { label: '自定义', w: 0, h: 0 }
     ],

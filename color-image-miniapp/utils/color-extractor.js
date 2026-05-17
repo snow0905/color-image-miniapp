@@ -140,4 +140,72 @@ function extractColors(imagePath, k = 5) {
   });
 }
 
-module.exports = { extractColors, adjustColor };
+/**
+ * 从图片指定区域提取主色调
+ * @param {string} imagePath - 图片路径
+ * @param {object} sourceRect - { x, y, w, h } 原图像素坐标
+ * @param {number} k - 聚类数
+ * @returns {Promise<Array<{hex: string, hsl: {h: number, s: number, l: number}, count: number}>>}
+ */
+function extractColorsFromRegion(imagePath, sourceRect, k = 5) {
+  return new Promise((resolve, reject) => {
+    if (!sourceRect || sourceRect.w <= 0 || sourceRect.h <= 0) {
+      return resolve([]);
+    }
+
+    const sampleSize = 100;
+    const sampleW = Math.min(sampleSize, sourceRect.w);
+    const sampleH = Math.min(sampleSize, sourceRect.h);
+
+    const canvas = wx.createOffscreenCanvas({ type: '2d', width: sampleW, height: sampleH });
+    const ctx = canvas.getContext('2d');
+    const img = canvas.createImage();
+
+    img.onload = () => {
+      ctx.drawImage(
+        img,
+        sourceRect.x, sourceRect.y, sourceRect.w, sourceRect.h,
+        0, 0, sampleW, sampleH
+      );
+
+      const imageData = ctx.getImageData(0, 0, sampleW, sampleH);
+      const pixels = [];
+      for (let i = 0; i < imageData.data.length; i += 4) {
+        pixels.push([imageData.data[i], imageData.data[i + 1], imageData.data[i + 2]]);
+      }
+
+      if (pixels.length === 0) return resolve([]);
+      const colors = kmeans(pixels, k);
+      resolve(colors);
+    };
+
+    img.onerror = () => reject(new Error('图片加载失败'));
+    img.src = imagePath;
+  });
+}
+
+/**
+ * 从单个 HEX 颜色生成 5 色配色方案（基于色彩调和规则）
+ * @param {string} hex - 基准颜色 #RRGGBB
+ * @returns {Array<{hex: string, hsl: {h: number, s: number, l: number}}>}
+ */
+function generateSchemesFromColor(hex) {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  const baseHsl = rgbToHsl(r, g, b);
+  const { h, s, l } = baseHsl;
+
+  const schemes = [
+    { hex, hsl: { ...baseHsl } },
+    { hex: hslToHex((h + 30) % 360, s, Math.min(100, l + 10)), hsl: { h: (h + 30) % 360, s, l: Math.min(100, l + 10) } },
+    { hex: hslToHex((h + 180) % 360, s, l), hsl: { h: (h + 180) % 360, s, l } },
+    { hex: hslToHex(h, Math.min(100, s + 20), Math.max(0, l - 10)), hsl: { h, s: Math.min(100, s + 20), l: Math.max(0, l - 10) } },
+    { hex: hslToHex(h, Math.max(0, s - 15), Math.min(100, l + 15)), hsl: { h, s: Math.max(0, s - 15), l: Math.min(100, l + 15) } }
+  ];
+
+  schemes.sort((a, b) => b.hsl.s - a.hsl.s);
+  return schemes;
+}
+
+module.exports = { extractColors, extractColorsFromRegion, adjustColor, generateSchemesFromColor, rgbToHex };

@@ -85,7 +85,7 @@
   width: 44rpx;
   height: 44rpx;
   border-radius: 50%;
-  border: 3rpx solid transparent;
+  border: 3rpx solid #ddd;
   transition: transform 0.2s ease;
 }
 

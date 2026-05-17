@@ -4,6 +4,14 @@
   </view>
 
   <view class="color-dots" wx:if="{{expanded}}">
+    <!-- 吸色按钮 — 最左侧，吸管样式 -->
+    <view class="color-dot eyedropper-dot" bindtap="onEyedropper">
+      <view class="pipette">
+        <view class="pipette-bulb"></view>
+        <view class="pipette-stem"></view>
+      </view>
+    </view>
+
     <view
       wx:for="{{colorSchemes}}"
       wx:key="index"

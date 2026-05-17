@@ -159,27 +159,34 @@ function drawText(ctx, text, textStyle, maxWidth, maxHeight) {
     size = 36,
     color = '#FFFFFF',
     alignment = 'center',  // 'center' | 'left' | 'right'
-    template = 'center'    // 'top' | 'center' | 'bottom'
+    template = 'center',   // 'top' | 'center' | 'bottom'
+    x: textX,              // 自由拖动坐标（覆盖 template/alignment）
+    y: textY
   } = textStyle || {};
 
   ctx.save();
   ctx.fillStyle = color;
   ctx.font = `${size}px "${font}"`;
-  ctx.textAlign = alignment;
-  ctx.textBaseline = 'middle';
 
-  let x;
-  switch (alignment) {
-    case 'left': x = 24; break;
-    case 'right': x = maxWidth - 24; break;
-    default: x = maxWidth / 2;
-  }
-
-  let y;
-  switch (template) {
-    case 'top': y = size / 2 + 24; break;
-    case 'bottom': y = maxHeight - size / 2 - 24; break;
-    default: y = maxHeight / 2;
+  let x, y;
+  if (textX != null && textY != null) {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    x = textX;
+    y = textY;
+  } else {
+    ctx.textAlign = alignment;
+    ctx.textBaseline = 'middle';
+    switch (alignment) {
+      case 'left': x = 24; break;
+      case 'right': x = maxWidth - 24; break;
+      default: x = maxWidth / 2;
+    }
+    switch (template) {
+      case 'top': y = size / 2 + 24; break;
+      case 'bottom': y = maxHeight - size / 2 - 24; break;
+      default: y = maxHeight / 2;
+    }
   }
 
   const lines = text.split('\n');
@@ -197,4 +204,67 @@ function drawText(ctx, text, textStyle, maxWidth, maxHeight) {
   ctx.restore();
 }
 
-module.exports = { render };
+/**
+ * 获取缓存的图片尺寸（仅当图片已加载并缓存后可用）
+ * @param {string} imagePath
+ * @returns {{ width: number, height: number } | null}
+ */
+function getImageSize(imagePath) {
+  const cached = imageCache.get(imagePath);
+  if (cached) return { width: cached.width, height: cached.height };
+  return null;
+}
+
+/**
+ * 根据当前变换参数，计算下半区域可见部分在原图中的源坐标矩形
+ * @param {object} params - { imagePath, imageTransform, canvasWidth, canvasHeight, splitRatio }
+ * @returns {{ x: number, y: number, w: number, h: number } | null}
+ */
+function getVisibleSourceRect(params) {
+  const { imagePath, imageTransform, canvasWidth, canvasHeight, splitRatio } = params;
+  const size = getImageSize(imagePath);
+  if (!size) return null;
+
+  const { width: imgWidth, height: imgHeight } = size;
+  const scale = imageTransform ? (imageTransform.scale || 1) : 1;
+  const ox = imageTransform ? (imageTransform.offsetX || 0) : 0;
+  const oy = imageTransform ? (imageTransform.offsetY || 0) : 0;
+
+  const clampedRatio = Math.max(0.1, Math.min(0.9, splitRatio));
+  const splitY = Math.round(canvasHeight * clampedRatio);
+  const areaWidth = canvasWidth;
+  const areaHeight = canvasHeight - splitY;
+
+  const imgAspect = imgWidth / imgHeight;
+  let drawW, drawH;
+  if (imgAspect > areaWidth / areaHeight) {
+    drawH = areaHeight;
+    drawW = areaHeight * imgAspect;
+  } else {
+    drawW = areaWidth;
+    drawH = areaWidth / imgAspect;
+  }
+  drawW *= scale;
+  drawH *= scale;
+
+  const dx = (areaWidth - drawW) / 2 + ox;
+  const dy = splitY + (areaHeight - drawH) / 2 + oy;
+
+  // 可见区域与绘制矩形的交集（canvas 坐标系）
+  const visLeft = Math.max(0, dx);
+  const visTop = Math.max(splitY, dy);
+  const visRight = Math.min(canvasWidth, dx + drawW);
+  const visBottom = Math.min(canvasHeight, dy + drawH);
+
+  if (visRight <= visLeft || visBottom <= visTop) return null;
+
+  // 映射回原图坐标
+  const srcX = Math.max(0, Math.floor((visLeft - dx) / drawW * imgWidth));
+  const srcY = Math.max(0, Math.floor((visTop - dy) / drawH * imgHeight));
+  const srcW = Math.min(imgWidth - srcX, Math.max(1, Math.ceil((visRight - visLeft) / drawW * imgWidth)));
+  const srcH = Math.min(imgHeight - srcY, Math.max(1, Math.ceil((visBottom - visTop) / drawH * imgHeight)));
+
+  return { x: srcX, y: srcY, w: srcW, h: srcH };
+}
+
+module.exports = { render, getImageSize, getVisibleSourceRect };

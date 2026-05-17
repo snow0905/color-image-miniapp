@@ -29,19 +29,6 @@ function saveToPhotosAlbum(filePath) {
       filePath: filePath,
       success: () => resolve(),
       fail: (err) => {
-        const msg = (err && err.errMsg) || '';
-        if (msg.includes('auth deny') || msg.includes('authorize')) {
-          wx.showModal({
-            title: '需要相册权限',
-            content: '请在设置中允许小程序访问你的相册',
-            confirmText: '去设置',
-            success: (modalRes) => {
-              if (modalRes.confirm) {
-                wx.openSetting();
-              }
-            }
-          });
-        }
         reject(err);
       }
     });

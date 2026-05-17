@@ -24,6 +24,7 @@
   gap: 24rpx;
   margin-top: 20rpx;
   justify-content: center;
+  align-items: center;
 }
 
 .color-dot {
@@ -40,6 +41,47 @@
 .color-dot.selected {
   transform: scale(1.15);
   border-color: var(--text-primary);
+}
+
+/* 吸色按钮 — 与色块同尺寸，虚线边框区分 */
+.eyedropper-dot {
+  border: 2rpx dashed #bbb;
+  background: #fff;
+}
+
+/* 吸管图标 */
+.pipette {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pipette-bulb {
+  width: 14rpx;
+  height: 10rpx;
+  border: 3rpx solid #999;
+  border-bottom: none;
+  border-radius: 8rpx 8rpx 0 0;
+}
+
+.pipette-stem {
+  width: 3rpx;
+  height: 14rpx;
+  background: #999;
+  position: relative;
+}
+
+.pipette-stem::after {
+  content: '';
+  position: absolute;
+  bottom: -4rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5rpx solid transparent;
+  border-right: 5rpx solid transparent;
+  border-top: 5rpx solid #999;
 }
 
 .check-mark {

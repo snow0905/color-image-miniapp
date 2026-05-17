@@ -1,7 +1,8 @@
 {
   "pages": [
     "pages/home/index",
-    "pages/editor/index"
+    "pages/editor/index",
+    "pages/result/index"
   ],
   "window": {
     "navigationBarTitleText": "色彩图片",

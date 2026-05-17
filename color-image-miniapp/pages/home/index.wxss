@@ -16,10 +16,18 @@
 }
 
 .example-swiper {
-  width: 100%;
-  height: 520rpx;
+  width: 480rpx;
+  height: 640rpx;
 }
 
+.example-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 28rpx;
+  box-shadow: 0 12rpx 48rpx rgba(0, 0, 0, 0.08);
+}
+
+/* 降级纯色卡片 */
 .example-card {
   width: 100%;
   height: 100%;

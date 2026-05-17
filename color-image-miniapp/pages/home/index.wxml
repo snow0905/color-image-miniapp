@@ -12,10 +12,16 @@
       indicator-active-color="#fff"
     >
       <swiper-item wx:for="{{examples}}" wx:key="index">
-        <view class="example-card">
-          <view class="example-top" style="background-color: {{item.top}}"></view>
+        <image
+          wx:if="{{item.path}}"
+          class="example-image"
+          src="{{item.path}}"
+          mode="aspectFill"
+        />
+        <view wx:else class="example-card">
+          <view class="example-top" style="background-color: {{item.color}}"></view>
           <view class="example-split"></view>
-          <view class="example-bottom" style="background-color: {{item.bottom}}"></view>
+          <view class="example-bottom" style="background-color: {{item.color}}"></view>
         </view>
       </swiper-item>
     </swiper>

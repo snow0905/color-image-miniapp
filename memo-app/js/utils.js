@@ -5,6 +5,13 @@ export function today() {
   return toDateStr(d);
 }
 
+export function nowTime() {
+  const d = new Date();
+  const h = String(d.getHours()).padStart(2, '0');
+  const m = String(d.getMinutes()).padStart(2, '0');
+  return `${h}:${m}`;
+}
+
 export function tomorrow() {
   const d = new Date();
   d.setDate(d.getDate() + 1);

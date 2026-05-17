@@ -52,6 +52,10 @@ Component({
       });
     },
 
+    onEyedropper() {
+      this.triggerEvent('eyedropper');
+    },
+
     onToggleExpand() {
       this.setData({ expanded: !this.data.expanded });
     }
