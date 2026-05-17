@@ -15,6 +15,7 @@ export function scheduleNotification(item) {
   const timestamp = dt.getTime();
 
   navigator.serviceWorker.ready.then((reg) => {
+    if (!reg.active) return;
     reg.active.postMessage({
       type: 'schedule',
       id: item.id,
@@ -28,6 +29,7 @@ export function scheduleNotification(item) {
 export function cancelNotification(id) {
   if (!('serviceWorker' in navigator)) return;
   navigator.serviceWorker.ready.then((reg) => {
+    if (!reg.active) return;
     reg.active.postMessage({ type: 'cancel', id });
   });
 }

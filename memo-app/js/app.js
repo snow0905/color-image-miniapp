@@ -13,6 +13,7 @@ const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
 
 function init() {
+  try {
   rollover();
   cleanup();
 
@@ -47,9 +48,14 @@ function init() {
   initNotifications().then(() => {
     scanAndReschedule();
     setInterval(() => scanAndReschedule(), 10 * 60 * 1000);
-  });
+  }).catch(() => {});
 
   renderCurrent();
+  } catch (e) {
+    document.getElementById('content').innerHTML =
+      '<div class="empty-state"><div class="empty-state__text">加载失败，请刷新页面重试</div></div>';
+    console.error(e);
+  }
 }
 
 function switchView(view) {

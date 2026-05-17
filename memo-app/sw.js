@@ -1,5 +1,5 @@
 // memo-app/sw.js
-const CACHE_NAME = 'memo-v1';
+const CACHE_NAME = 'memo-v2';
 const STATIC_ASSETS = [
   './',
   './index.html',
