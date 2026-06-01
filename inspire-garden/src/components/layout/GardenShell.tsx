@@ -3,6 +3,7 @@
 
 import { useState } from 'react';
 import { TopNav } from './TopNav';
+import { FeedModal } from '@/components/home/FeedModal';
 
 export function GardenShell({ children }: { children: React.ReactNode }) {
   const [feedModalOpen, setFeedModalOpen] = useState(false);
@@ -13,6 +14,7 @@ export function GardenShell({ children }: { children: React.ReactNode }) {
       <main className="flex-1 relative">
         {children}
       </main>
+      <FeedModal open={feedModalOpen} onClose={() => setFeedModalOpen(false)} />
     </div>
   );
 }
