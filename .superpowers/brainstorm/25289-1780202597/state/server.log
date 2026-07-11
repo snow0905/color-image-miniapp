@@ -1,0 +1,4 @@
+{"type":"server-started","port":49960,"host":"127.0.0.1","url_host":"localhost","url":"http://localhost:49960","screen_dir":"/Users/fjy/CLAUDE/.superpowers/brainstorm/25289-1780202597/content","state_dir":"/Users/fjy/CLAUDE/.superpowers/brainstorm/25289-1780202597/state"}
+{"type":"screen-added","file":"/Users/fjy/CLAUDE/.superpowers/brainstorm/25289-1780202597/content/garden-tech.html"}
+{"type":"screen-added","file":"/Users/fjy/CLAUDE/.superpowers/brainstorm/25289-1780202597/content/visual-style.html"}
+{"type":"server-stopped","reason":"idle timeout"}

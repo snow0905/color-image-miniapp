@@ -1,0 +1,95 @@
+<h2>花园可视化 — 技术方案对比</h2>
+<p class="subtitle">花园是产品的视觉灵魂，技术选型决定最终效果上限。三种方案各有侧重。</p>
+
+<div class="options" data-multiselect>
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>CSS 动画 + SVG 插画</h3>
+      <p>纯前端绘制植物和花园。用 CSS transition/animation 驱动生长动画，SVG 绘制植物图形。</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>优势</h4><ul>
+          <li>零依赖，轻量快速</li>
+          <li>响应式天然适配，SVG 无损缩放</li>
+          <li>与 React 动画库（framer-motion）完美配合</li>
+          <li>开发速度快，可参考的案例多</li>
+        </ul></div>
+        <div class="cons"><h4>局限</h4><ul>
+          <li>复杂 3D 效果无法实现</li>
+          <li>大量植物时性能需注意优化</li>
+          <li>视觉华丽度受限于 2D 平面</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Canvas 2D 绘制</h3>
+      <p>用 HTML Canvas API 以代码动态绘制花园。植物通过程序化生成（procedural generation），每株独一无二。</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>优势</h4><ul>
+          <li>程序化生成，每株植物参数化可调</li>
+          <li>大量元素的渲染性能优于 DOM/SVG</li>
+          <li>可实现粒子、绽放等复杂粒子特效</li>
+          <li>花园的"独一无二性"更强</li>
+        </ul></div>
+        <div class="cons"><h4>局限</h4><ul>
+          <li>开发复杂度高，需手写绘制算法</li>
+          <li>响应式适配需要自行处理</li>
+          <li>交互（点击某株植物）需自行实现碰撞检测</li>
+          <li>可维护性不如组件化方案</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Three.js 3D 花园</h3>
+      <p>用 WebGL/Three.js 构建 3D 沉浸式花园空间。用户可旋转视角、缩放进花园。</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>优势</h4><ul>
+          <li>视觉冲击力最强，沉浸感拉满</li>
+          <li>3D 空间可探索，互动性强</li>
+          <li>光影/天气/季节变化效果震撼</li>
+          <li>差异化竞争力强</li>
+        </ul></div>
+        <div class="cons"><h4>局限</h4><ul>
+          <li>开发成本极高（建模/渲染/交互）</li>
+          <li>移动端性能是重大挑战</li>
+          <li>与 React 生态集成需要经验</li>
+          <li>加载体积大，首屏慢</li>
+          <li>对设计/美术资源要求高</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="d" onclick="toggleSelect(this)">
+    <div class="letter">D</div>
+    <div class="content">
+      <h3>混合方案：SVG 插画 + Canvas 点缀</h3>
+      <p>主体植物用 SVG 组件（可复用、好维护），用 Canvas 叠加粒子特效（花瓣飘落、萤火虫、星空）。</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>优势</h4><ul>
+          <li><strong>两全其美</strong>——SVG 保证结构和交互，Canvas 增添氛围和生命力</li>
+          <li>开发复杂度适中，团队可分工</li>
+          <li>性能可控，移动端也流畅</li>
+          <li>与 React + framer-motion 配合最佳</li>
+        </ul></div>
+        <div class="cons"><h4>局限</h4><ul>
+          <li>需要同时掌握两种技术</li>
+          <li>SVG 和 Canvas 的视觉一致性需要协调</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>💡 我的推荐：D（混合方案）</h3>
+  <p>SVG 组件画植物 → 开发快、好维护、能交互（点击植物看回忆）。Canvas 层加粒子 → 氛围感拉满（花瓣、萤火虫、雨天）。React + framer-motion 衔接两者。这是 MVP 最合理的性价比选择。</p>
+</div>

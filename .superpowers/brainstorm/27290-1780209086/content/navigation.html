@@ -1,0 +1,91 @@
+<h2>灵感花园 — 页面结构方案</h2>
+<p class="subtitle">多模块产品的主导航方式，决定了用户的日常动线</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>花园主页 + 侧边抽屉</h3>
+      <p>打开即见花园（核心视觉锚点），其他模块（日记、对话、画像）从侧边抽屉滑出。花园是所有功能的"着陆点"。</p>
+      <div class="mockup" style="margin-top:12px">
+        <div class="mockup-header">布局示意</div>
+        <div class="mockup-body" style="display:flex;min-height:160px">
+          <div class="mock-sidebar" style="width:60px;display:flex;flex-direction:column;gap:8px;align-items:center;padding:12px 0">
+            <div style="width:28px;height:28px;border-radius:50%;background:#e5c872"></div>
+            <div style="width:28px;height:28px;border-radius:50%;background:#d9b299"></div>
+            <div style="width:28px;height:28px;border-radius:50%;background:#ed726e"></div>
+            <div style="width:28px;height:28px;border-radius:50%;background:#a99765"></div>
+          </div>
+          <div class="mock-content" style="flex:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#faefe7,#f5efe6);font-size:24px">
+            🌿 花园主视图
+          </div>
+        </div>
+      </div>
+      <div class="pros-cons">
+        <div class="pros"><h4>优势</h4><ul><li>花园始终可见，视觉锚点强</li><li>每次打开都有"回家"的感觉</li><li>动线最短——核心体验一步到位</li></ul></div>
+        <div class="cons"><h4>局限</h4><ul><li>对话/日记需额外点击</li><li>侧边栏空间有限，功能多了会挤</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>顶部导航栏 + 多页面</h3>
+      <p>传统的顶部 Tab 切换：花园 / 对话 / 日记 / 我。每个模块独立页面，信息密度高。</p>
+      <div class="mockup" style="margin-top:12px">
+        <div class="mockup-header">布局示意</div>
+        <div class="mockup-body" style="display:flex;flex-direction:column;min-height:160px">
+          <div class="mock-nav" style="display:flex;gap:16px;padding:10px 16px;background:#faf5eb">
+            <span style="color:#916833;font-weight:600">🌿 花园</span>
+            <span>💬 对话</span>
+            <span>📝 日记</span>
+            <span>👤 我</span>
+          </div>
+          <div class="mock-content" style="flex:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#faefe7,#f5efe6);font-size:24px">
+            🌿 花园主视图
+          </div>
+        </div>
+      </div>
+      <div class="pros-cons">
+        <div class="pros"><h4>优势</h4><ul><li>结构清晰，每模块独立</li><li>可扩展性好</li><li>用户对多页面结构熟悉</li></ul></div>
+        <div class="cons"><h4>局限</h4><ul><li>比较传统，少了一些惊喜感</li><li>模块间切换有"割裂感"</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>对话流 + 花园悬浮入口</h3>
+      <p>以 AI 对话为默认主页，花园以小窗/悬浮卡片形式常驻。对话是主角，花园在后台默默成长。</p>
+      <div class="mockup" style="margin-top:12px">
+        <div class="mockup-header">布局示意</div>
+        <div class="mockup-body" style="display:flex;min-height:160px">
+          <div class="mock-content" style="flex:1;display:flex;align-items:center;justify-content:center;background:#faf5eb;flex-direction:column;gap:12px;padding:24px">
+            <div style="width:80%;background:white;border-radius:8px;padding:10px;font-size:11px;text-align:left;box-shadow:0 1px 3px rgba(0,0,0,0.1)">
+              小园丁：今天心情怎么样？
+            </div>
+            <div style="width:60%;background:#faefe7;border-radius:8px;padding:10px;font-size:11px;text-align:right;margin-left:auto">
+              还不错 🌱
+            </div>
+          </div>
+          <div style="position:relative;width:80px;background:#faf5eb;display:flex;align-items:flex-end;padding:8px">
+            <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#e5c872,#d3a76d);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 2px 8px rgba(149,119,83,0.3)">
+              🌱
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pros-cons">
+        <div class="pros"><h4>优势</h4><ul><li>对话入口最快，符合高频使用</li><li>花园悬浮增加陪伴感</li><li>更像"聊天应用"，日常打开无压力</li></ul></div>
+        <div class="cons"><h4>局限</h4><ul><li>花园体验被压缩</li><li>日记/画像入口不够突出</li><li>与产品名称"花园"的视觉定位有冲突</li></ul></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>💡 我的推荐：A（花园主页）</h3>
+  <p>产品叫"灵感花园"，花园应该是每次打开的第一眼。侧边栏方案让花园始终作为背景存在，而功能模块通过抽屉优雅地滑入。这种设计更有"产品感"，也最贴合 PRD 的定位。</p>
+</div>

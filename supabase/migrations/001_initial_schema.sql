@@ -15,12 +15,12 @@ CREATE TYPE emotion_source AS ENUM ('chat', 'manual');
 -- profiles: 扩展 auth.users
 CREATE TABLE profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
-  nickname TEXT,
-  garden_name TEXT DEFAULT '我的灵感花园',
-  ai_activity ai_activity DEFAULT 'semi',
+  nickname TEXT NOT NULL,
+  garden_name TEXT NOT NULL DEFAULT '我的灵感花园',
+  ai_activity ai_activity NOT NULL DEFAULT 'semi',
   avatar_url TEXT,
-  created_at TIMESTAMPTZ DEFAULT now(),
-  updated_at TIMESTAMPTZ DEFAULT now()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- topics: 主题（植物）
@@ -29,20 +29,20 @@ CREATE TABLE topics (
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   garden_type garden_type NOT NULL,
   topic_name TEXT NOT NULL,
-  plant_family TEXT DEFAULT 'flower',
-  stage plant_stage DEFAULT 'seed',
-  growth_score NUMERIC(5,1) DEFAULT 0,
-  density_score NUMERIC(5,1) DEFAULT 0,
-  completeness_score NUMERIC(5,1) DEFAULT 0,
-  structure_score NUMERIC(5,1) DEFAULT 0,
-  can_harvest BOOLEAN DEFAULT false,
-  tags TEXT[] DEFAULT '{}',
-  missing_fields TEXT[] DEFAULT '{}',
-  color_variant TEXT DEFAULT '#e5c872',
+  plant_family TEXT NOT NULL DEFAULT 'flower',
+  stage plant_stage NOT NULL DEFAULT 'seed',
+  growth_score NUMERIC(5,1) NOT NULL DEFAULT 0,
+  density_score NUMERIC(5,1) NOT NULL DEFAULT 0,
+  completeness_score NUMERIC(5,1) NOT NULL DEFAULT 0,
+  structure_score NUMERIC(5,1) NOT NULL DEFAULT 0,
+  can_harvest BOOLEAN NOT NULL DEFAULT false,
+  tags TEXT[] NOT NULL DEFAULT '{}',
+  missing_fields TEXT[] NOT NULL DEFAULT '{}',
+  color_variant TEXT NOT NULL DEFAULT '#e5c872',
   fruited_at TIMESTAMPTZ,
   fruited_note TEXT,
-  created_at TIMESTAMPTZ DEFAULT now(),
-  updated_at TIMESTAMPTZ DEFAULT now()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- seeds: 灵感种子
@@ -54,16 +54,16 @@ CREATE TABLE seeds (
   source_type source_type NOT NULL,
   content JSONB NOT NULL DEFAULT '{}',
   source_url TEXT,
-  tags TEXT[] DEFAULT '{}',
-  created_at TIMESTAMPTZ DEFAULT now()
+  tags TEXT[] NOT NULL DEFAULT '{}',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- chat_sessions: 对话会话
 CREATE TABLE chat_sessions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  title TEXT DEFAULT '新的对话',
-  created_at TIMESTAMPTZ DEFAULT now()
+  title TEXT NOT NULL DEFAULT '新的对话',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- chat_messages: 对话消息
@@ -74,7 +74,7 @@ CREATE TABLE chat_messages (
   content TEXT NOT NULL,
   emotion emotion_type,
   metadata JSONB DEFAULT '{}',
-  created_at TIMESTAMPTZ DEFAULT now()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- emotion_logs: 情绪记录
@@ -82,20 +82,20 @@ CREATE TABLE emotion_logs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   emotion emotion_type NOT NULL,
-  intensity SMALLINT CHECK (intensity BETWEEN 1 AND 5),
+  intensity SMALLINT NOT NULL CHECK (intensity BETWEEN 1 AND 5),
   source emotion_source NOT NULL,
-  created_at TIMESTAMPTZ DEFAULT now()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- garden_state: 花园状态快照
 CREATE TABLE garden_state (
   user_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
-  total_seeds INT DEFAULT 0,
-  total_topics INT DEFAULT 0,
-  blooming_count INT DEFAULT 0,
-  fruited_count INT DEFAULT 0,
-  plants JSONB DEFAULT '[]',
-  updated_at TIMESTAMPTZ DEFAULT now()
+  total_seeds INT NOT NULL DEFAULT 0,
+  total_topics INT NOT NULL DEFAULT 0,
+  blooming_count INT NOT NULL DEFAULT 0,
+  fruited_count INT NOT NULL DEFAULT 0,
+  plants JSONB NOT NULL DEFAULT '[]',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- 索引
@@ -128,7 +128,7 @@ CREATE POLICY "Users own garden_state" ON garden_state FOR ALL USING (auth.uid()
 CREATE OR REPLACE FUNCTION handle_new_user()
 RETURNS TRIGGER AS $$
 BEGIN
-  INSERT INTO profiles (id, nickname) VALUES (NEW.id, NEW.email);
+  INSERT INTO profiles (id, nickname) VALUES (NEW.id, '园丁_' || substring(NEW.email, 1, 3));
   INSERT INTO garden_state (user_id) VALUES (NEW.id);
   RETURN NEW;
 END;

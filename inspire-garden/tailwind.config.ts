@@ -1,18 +1,19 @@
 import type { Config } from 'tailwindcss';
+import { COLORS } from './src/lib/constants';
 
 const config: Config = {
   content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
   theme: {
     extend: {
       colors: {
-        cream: '#faf6f0',
-        'mist-pink': '#f2e4da',
-        'warm-brown': '#d9b299',
-        'deep-brown': '#947453',
-        gold: '#e5c872',
-        'dark-gold': '#d3a76d',
-        coral: '#ed726e',
-        'text-primary': '#69562c',
+        cream: COLORS.cream,
+        'mist-pink': COLORS.mistPink,
+        'warm-brown': COLORS.warmBrown,
+        'deep-brown': COLORS.deepBrown,
+        gold: COLORS.gold,
+        'dark-gold': COLORS.darkGold,
+        coral: COLORS.coral,
+        'text-primary': COLORS.textPrimary,
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],

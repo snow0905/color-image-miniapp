@@ -2,3 +2,6 @@ node_modules/
 .next/
 .env.local
 .env*.local
+.DS_Store
+*.tsbuildinfo
+doc/*.zip

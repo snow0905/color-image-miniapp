@@ -1,5 +1,6 @@
 // src/components/ui/FloatPanel.tsx
 import { motion } from 'framer-motion';
+import { COLORS } from '@/lib/constants';
 
 interface FloatPanelProps {
   title: string;
@@ -17,7 +18,7 @@ export function FloatPanel({ title, children, className = '', decoration = true 
     >
       <div className="flex items-center gap-2 mb-4">
         {decoration && <span className="text-sm">🌸</span>}
-        <h3 className="text-sm font-semibold text-[#947453] tracking-wide">{title}</h3>
+        <h3 className="text-sm font-semibold tracking-wide" style={{ color: COLORS.deepBrown }}>{title}</h3>
       </div>
       {children}
     </motion.div>

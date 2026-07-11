@@ -1,26 +1,24 @@
 // src/components/layout/TopNav.tsx
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { createClient } from '@/lib/supabase/client';
-
-const NAV_ITEMS = [
-  { label: '问问花园', href: '/chat' },
-  { label: '全部灵感', href: '/seeds' },
-  { label: '待补水', href: '/watering' },
-  { label: '花园回顾', href: '/review' },
-];
+import { COLORS } from '@/lib/constants';
+import { useBreadcrumb } from '@/hooks/useBreadcrumb';
 
 interface TopNavProps {
   onFeedClick?: () => void;
+  demo?: boolean;
 }
 
-export function TopNav({ onFeedClick }: TopNavProps) {
-  const pathname = usePathname();
+export function TopNav({ onFeedClick, demo = false }: TopNavProps) {
   const router = useRouter();
   const supabase = createClient();
+  const [hoveredLabel, setHoveredLabel] = useState<string | null>(null);
+  const breadcrumbs = useBreadcrumb();
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -29,55 +27,109 @@ export function TopNav({ onFeedClick }: TopNavProps) {
   };
 
   return (
-    <nav className="sticky top-0 z-50 px-6 py-3 flex items-center justify-between"
-      style={{ background: 'rgba(250, 246, 240, 0.6)', backdropFilter: 'blur(12px)' }}>
-      {/* Logo */}
-      <Link href="/" className="flex items-center gap-2 text-lg font-semibold text-[#69562c]">
-        <span className="text-2xl">🪷</span>
-        <span>灵感花园</span>
-      </Link>
+    <nav
+      className="sticky top-0 z-50 px-6 py-3 flex items-center justify-between"
+      style={{
+        background: 'rgba(255, 248, 239, 0.35)',
+        backdropFilter: 'blur(6px)',
+        WebkitBackdropFilter: 'blur(6px)',
+      }}
+    >
+      {/* 左侧：Logo + 面包屑 */}
+      <div className="flex items-center gap-1 text-sm">
+        <Link
+          href="/"
+          className="flex items-center gap-1.5 font-semibold transition-opacity hover:opacity-75"
+          style={{ color: COLORS.textPrimary }}
+        >
+          <span className="text-lg leading-none">🪷</span>
+          <span>灵感花园</span>
+        </Link>
 
-      {/* 中间导航 */}
-      <div className="flex items-center gap-1">
-        {NAV_ITEMS.map((item) => {
-          const isActive = pathname === item.href;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="relative px-4 py-2 text-sm text-[#69562c] hover:text-[#947453] transition-colors"
-            >
-              {item.label}
-              {isActive && (
-                <motion.div
-                  layoutId="nav-active"
-                  className="absolute inset-0 rounded-full"
-                  style={{ background: 'rgba(242, 228, 218, 0.6)' }}
-                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                />
-              )}
-              <span className="relative z-10">{item.label}</span>
-            </Link>
-          );
-        })}
+        {breadcrumbs.length > 0 && (
+          <>
+            {breadcrumbs.map((item, i) => {
+              const isLast = i === breadcrumbs.length - 1;
+              return (
+                <span key={i} className="flex items-center gap-1">
+                  <span style={{ color: COLORS.warmBrown, opacity: 0.5 }} className="text-xs">
+                    /
+                  </span>
+                  {item.href && !isLast ? (
+                    <Link
+                      href={item.href}
+                      className="transition-opacity hover:opacity-70"
+                      style={{ color: COLORS.deepBrown, opacity: 0.85 }}
+                    >
+                      {item.label}
+                    </Link>
+                  ) : (
+                    <span style={{ color: COLORS.textPrimary, opacity: 0.9 }}>
+                      {item.label}
+                    </span>
+                  )}
+                </span>
+              );
+            })}
+          </>
+        )}
       </div>
 
       {/* 右侧 */}
       <div className="flex items-center gap-3">
+        {demo && (
+          <span
+            className="px-3 py-1 text-xs font-medium rounded-full"
+            style={{
+              background: 'rgba(181, 201, 182, 0.25)',
+              color: '#5a7a5c',
+              border: '1px solid rgba(181, 201, 182, 0.4)',
+            }}
+          >
+            🌿 Demo 体验
+          </span>
+        )}
         <motion.button
-          whileHover={{ scale: 1.02, boxShadow: '0 0 20px rgba(237, 114, 110, 0.3)' }}
-          onClick={onFeedClick}
+          whileHover={{ scale: 1.02, boxShadow: `0 0 20px ${COLORS.coral}4D` }}
+          onClick={() => {
+            if (demo) {
+              alert('当前为 Demo 体验模式，登录后可投喂灵感到你的专属花园。');
+              return;
+            }
+            onFeedClick?.();
+          }}
           className="px-5 py-2 text-sm font-medium text-white rounded-full transition-all"
-          style={{ background: 'linear-gradient(135deg, #f2e4da 0%, #ed726e 100%)' }}
+          style={{ background: `linear-gradient(135deg, ${COLORS.mistPink} 0%, ${COLORS.coral} 100%)` }}
         >
           + 投喂新灵感
         </motion.button>
-        <button
-          onClick={handleLogout}
-          className="w-8 h-8 rounded-full bg-[#d9b299]/30 flex items-center justify-center text-sm text-[#69562c] hover:bg-[#d9b299]/50 transition-colors"
-        >
-          👤
-        </button>
+        {demo ? (
+          <a
+            href="/auth"
+            className="px-4 py-2 text-sm font-medium rounded-full transition-all hover:opacity-80"
+            style={{
+              background: `linear-gradient(135deg, ${COLORS.mistPink} 0%, ${COLORS.coral} 100%)`,
+              color: 'white',
+            }}
+          >
+            免费注册
+          </a>
+        ) : (
+          <button
+            onClick={handleLogout}
+            className="w-8 h-8 rounded-full flex items-center justify-center text-sm transition-colors"
+            style={{
+              backgroundColor: hoveredLabel === 'logout'
+                ? `${COLORS.warmBrown}80`
+                : `${COLORS.warmBrown}4D`,
+              color: COLORS.textPrimary,
+            }}
+            onMouseEnter={() => setHoveredLabel('logout')}
+            onMouseLeave={() => setHoveredLabel(null)}
+          >
+            👤
+          </button>
+        )}
       </div>
     </nav>
   );

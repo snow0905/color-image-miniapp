@@ -1,24 +1,26 @@
 // src/lib/garden-engine.ts
-import type { PlantStage, GardenType, Seed, Topic } from '@/types';
+import type { PlantStage, PlantFamily, GardenType, Seed, Topic } from '@/types';
 import {
   GARDEN_CONFIG,
   DENSITY_SCORE_MAP,
   STRUCTURE_SCORE_MAP,
   STAGE_THRESHOLDS,
+  FAMILY_LABELS,
 } from './constants';
 
 /**
  * 计算主题密度分（0–100）
  */
 export function calcDensityScore(seedCount: number): number {
+  if (seedCount <= 0) return 0;
   for (const [max, score] of DENSITY_SCORE_MAP) {
     if (seedCount <= max) return score;
   }
-  return 100;
+  throw new Error('Unreachable: DENSITY_SCORE_MAP always ends with [Infinity, 100]');
 }
 
 /**
- * 计算信息完整度分（0–100）
+ * 计算信息完整度分（0–100）—— 基于种子级字段
  */
 export function calcCompletenessScore(
   gardenType: GardenType,
@@ -30,11 +32,25 @@ export function calcCompletenessScore(
 }
 
 /**
+ * 计算主题级信息完整度分（0–100）—— 基于主题级字段
+ * 用于衡量「清单生成就绪度」
+ */
+export function calcTopicCompletenessScore(
+  gardenType: GardenType,
+  filledTopicFields: string[]
+): number {
+  const totalFields = GARDEN_CONFIG[gardenType].topicFieldCount;
+  if (totalFields === 0) return 0;
+  return Math.round((filledTopicFields.length / totalFields) * 100);
+}
+
+/**
  * 计算主题结构度分（0–100）
  */
 export function calcStructureScore(branchCount: number): number {
-  for (const [min, score] of STRUCTURE_SCORE_MAP) {
-    if (branchCount <= min) return score;
+  if (branchCount < 0) return 0;
+  for (const [max, score] of STRUCTURE_SCORE_MAP) {
+    if (branchCount <= max) return score;
   }
   return 100;
 }
@@ -92,14 +108,89 @@ export function checkCanHarvest(
 }
 
 /**
- * 检测缺失信息字段
+ * 聚合主题级关联标签
+ *
+ * 数据来源（按权重）：
+ *   1. 所有 seed.tags 汇总（权重 = 出现次数）
+ *   2. seed.extracted_fields 中适合标签化的短字段（权重 = 1）
+ *   3. topic.profile_fields 中偏好类字段（权重 = 2）
+ *
+ * 过滤规则：排除预算/日期/纯数字/URL/OCR 原文等非标签信息
  */
+export function computeTopicAggregatedTags(
+  seeds: { tags?: string[]; extracted_fields?: Record<string, string> | null }[],
+  profileFields: Record<string, string>,
+  gardenType: GardenType
+): string[] {
+  const weights = new Map<string, number>();
+
+  const add = (raw: string, w: number) => {
+    const t = raw.trim();
+    if (!t) return;
+    // 过滤：太长、纯数字、预算、日期、URL
+    if (t.length > 15) return;
+    if (/^\d+$/.test(t)) return;
+    if (/^\d+元|^\d{4}[-/]\d{2}|^\d+年|^\d+月\d*日?$|^\d+天$|^\d+人$|^https?:\/\//.test(t)) return;
+    weights.set(t, (weights.get(t) ?? 0) + w);
+  };
+
+  // ① seed.tags —— 出现次数即权重
+  for (const seed of seeds) {
+    for (const tag of seed.tags ?? []) {
+      add(tag, 1);
+    }
+  }
+
+  // ② extracted_fields 中适合标签化的键
+  const TAG_FIELD_KEYS = ['location', 'area', 'city', 'district', 'category', 'scenario', 'style', 'priceLevel', 'cuisine', 'brand'];
+  for (const seed of seeds) {
+    const ef = (seed.extracted_fields ?? {}) as Record<string, string>;
+    for (const key of TAG_FIELD_KEYS) {
+      const val = ef[key]?.trim();
+      if (val && val.length <= 10) add(val, 1);
+    }
+  }
+
+  // ③ profile_fields 中偏好类字段（拆分逗号/顿号，权重更高）
+  const PROFILE_TAG_KEYS: Record<GardenType, string[]> = {
+    travel: ['偏好区域'],
+    food: ['城市', '偏好菜系'],
+    shopping: ['偏好风格', '品牌偏好'],
+    life: ['城市'],
+    aesthetic: ['风格偏好', '颜色偏好'],
+  };
+  for (const key of PROFILE_TAG_KEYS[gardenType] ?? []) {
+    const val = profileFields[key]?.trim();
+    if (!val) continue;
+    for (const part of val.split(/[,，、/]/)) {
+      const t = part.trim();
+      if (t) add(t, 2);
+    }
+  }
+
+  // 按权重降序排列
+  return [...weights.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([tag]) => tag);
+}
 export function detectMissingFields(
   gardenType: GardenType,
   existingFields: string[]
 ): string[] {
   const config = GARDEN_CONFIG[gardenType];
   return config.fields.filter((f) => !existingFields.includes(f));
+}
+
+/**
+ * 检测主题级缺失信息字段
+ * 用于「待补充」卡片 —— 衡量生成高质量清单还缺哪些关键信息
+ */
+export function detectTopicMissingFields(
+  gardenType: GardenType,
+  filledTopicFields: string[]
+): string[] {
+  const config = GARDEN_CONFIG[gardenType];
+  return config.topicFields.filter((f) => !filledTopicFields.includes(f));
 }
 
 /**
@@ -123,7 +214,9 @@ export function recalcTopic(
   gardenType: GardenType,
   seedCount: number,
   filledFields: string[],
-  branchCount: number
+  branchCount: number,
+  branches: string[],
+  seeds: Seed[]
 ): {
   growth_score: number;
   density_score: number;
@@ -137,7 +230,7 @@ export function recalcTopic(
   const completeness = calcCompletenessScore(gardenType, filledFields);
   const structure = calcStructureScore(branchCount);
   const growth = calcGrowthScore(density, completeness, structure);
-  const canHarvest = false; // 简化版，实际需要分支数据和种子数据由调用方传入
+  const canHarvest = checkCanHarvest(gardenType, branches, seeds);
   const stage = getStage(growth, canHarvest);
   const missing = detectMissingFields(gardenType, filledFields);
 
@@ -150,4 +243,43 @@ export function recalcTopic(
     can_harvest: canHarvest,
     missing_fields: missing,
   };
+}
+
+/**
+ * 根据生长变化生成叙事反馈文案
+ */
+export function generateGrowthNarrative(
+  topicName: string,
+  previousScore: number,
+  newScore: number,
+  addedBranch?: string,
+  plantFamily?: PlantFamily
+): string {
+  const diff = newScore - previousScore;
+  const familyLabel = plantFamily ? FAMILY_LABELS[plantFamily] : '植物';
+
+  if (diff <= 0) {
+    return `「${topicName}」${familyLabel}正在静静吸收养分`;
+  }
+
+  const parts: string[] = [];
+  parts.push(`+${diff} 成长值`);
+
+  if (addedBranch) {
+    parts.push(`长出了一片「${addedBranch}」新叶`);
+  }
+
+  if (newScore >= 75 && previousScore < 75) {
+    return `🎉 「${topicName}」${familyLabel}开花了！${parts.join('，')}`;
+  }
+
+  if (newScore >= 45 && previousScore < 45) {
+    return `🌿 「${topicName}」${familyLabel}进入快速生长期！${parts.join('，')}`;
+  }
+
+  if (addedBranch) {
+    return `这条灵感让「${topicName}」${familyLabel}长出了一片「${addedBranch}」新叶🍃`;
+  }
+
+  return `「${topicName}」${familyLabel}又长大了一点，${parts.join('，')}`;
 }

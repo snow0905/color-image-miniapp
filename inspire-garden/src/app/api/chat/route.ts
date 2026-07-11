@@ -48,8 +48,52 @@ export async function POST(request: NextRequest) {
   try {
     const stream = await chatWithQwenStream(messages);
 
-    // 转发 SSE 流
-    return new Response(stream, {
+    // 收集完整回复文本，用于流结束后持久化
+    const decoder = new TextDecoder();
+    let fullResponse = '';
+    let buffer = '';
+
+    const transformStream = new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, controller) {
+        controller.enqueue(chunk);
+
+        buffer += decoder.decode(chunk, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            const data = line.slice(6).trim();
+            if (data === '[DONE]' || !data) continue;
+            try {
+              const parsed = JSON.parse(data);
+              const content = parsed?.choices?.[0]?.delta?.content;
+              if (content) fullResponse += content;
+            } catch {
+              // 忽略解析失败的行（非 JSON 控制消息）
+            }
+          }
+        }
+      },
+      flush() {
+        if (fullResponse) {
+          // 异步持久化，不阻塞 SSE 流关闭
+          supabase
+            .from('chat_messages')
+            .insert({
+              session_id: chatSessionId,
+              role: 'assistant',
+              content: fullResponse,
+            })
+            .then(({ error }) => {
+              if (error) console.error('Failed to save assistant message:', error);
+            });
+        }
+      },
+    });
+
+    // 转发 SSE 流（经过 TransformStream 收集文本）
+    return new Response(stream.pipeThrough(transformStream), {
       headers: {
         'Content-Type': 'text/event-stream',
         'Cache-Control': 'no-cache',

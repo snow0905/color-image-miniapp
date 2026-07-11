@@ -1,7 +1,9 @@
 // src/app/api/home/summary/route.ts
 import { NextResponse } from 'next/server';
 import { createServerSupabase } from '@/lib/supabase/server';
-import type { HomeSummary } from '@/types';
+import type { HomeSummary, Topic, GardenType } from '@/types';
+
+const GARDEN_TYPES: GardenType[] = ['travel', 'food', 'shopping', 'life', 'aesthetic'];
 
 const GARDEN_NAMES: Record<string, string> = {
   travel: '旅行花园', food: '美食花园', shopping: '购物种草',
@@ -29,132 +31,147 @@ function formatRelativeTime(iso: string): string {
   return new Date(iso).toLocaleDateString('zh-CN');
 }
 
-function generateObservation(seeds: { tags?: string[] }[]): string {
-  const tags = seeds?.flatMap((s) => s.tags ?? []).slice(0, 4) ?? [];
+function generateObservation(tags: string[]): string {
   if (tags.length === 0) return '你的花园刚刚开始，种下第一颗种子吧 🌱';
   return `你最近对「${tags.slice(0, 3).join('」「')}」很感兴趣，灵感正在悄悄生长。`;
 }
 
 export async function GET() {
-  const supabase = await createServerSupabase();
+  try {
+    const supabase = await createServerSupabase();
 
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
 
-  // 获取用户 profile
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('nickname, garden_name')
-    .eq('id', user.id)
-    .single();
+    const startOfMonth = new Date();
+    startOfMonth.setDate(1);
+    startOfMonth.setHours(0, 0, 0, 0);
 
-  // 获取所有花圃统计
-  const gardenTypes = ['travel', 'food', 'shopping', 'life', 'aesthetic'] as const;
+    // ── 4 个并行查询（从原来的 16 个减少到 4 个）──
+    const [
+      profileResult,
+      allTopicsResult,
+      recentSeedsResult,
+      monthlySeedsResult,
+    ] = await Promise.all([
+      // 1. 用户 profile
+      supabase
+        .from('profiles')
+        .select('nickname, garden_name')
+        .eq('id', user.id)
+        .single(),
 
-  const gardens = await Promise.all(
-    gardenTypes.map(async (type) => {
-      const { count: topicCount } = await supabase
+      // 2. 所有主题（用于花园统计、可采摘、待补水、最近开花）
+      supabase
         .from('topics')
+        .select('id, topic_name, garden_type, stage, can_harvest, missing_fields, updated_at')
+        .eq('user_id', user.id),
+
+      // 3. 最近 5 条种子（用于关键词和观察）
+      supabase
+        .from('seeds')
+        .select('tags, created_at')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(5),
+
+      // 4. 本月种子数
+      supabase
+        .from('seeds')
         .select('*', { count: 'exact', head: true })
         .eq('user_id', user.id)
-        .eq('garden_type', type);
+        .gte('created_at', startOfMonth.toISOString()),
+    ]);
 
-      const { count: bloomingCount } = await supabase
-        .from('topics')
-        .select('*', { count: 'exact', head: true })
-        .eq('user_id', user.id)
-        .eq('garden_type', type)
-        .eq('stage', 'bloom');
+    const profile = profileResult.data;
+    const allTopics: Pick<Topic, 'id' | 'topic_name' | 'garden_type' | 'stage' | 'can_harvest' | 'missing_fields' | 'updated_at'>[] =
+      allTopicsResult.data ?? [];
+    const recentSeeds = recentSeedsResult.data ?? [];
+    const monthlySeeds = monthlySeedsResult.count ?? 0;
 
+    // ── 内存聚合：花园统计（替代原来的 10 个 DB 查询）──
+    const gardenStats = new Map<GardenType, { topicCount: number; bloomingCount: number }>();
+    for (const t of GARDEN_TYPES) {
+      gardenStats.set(t, { topicCount: 0, bloomingCount: 0 });
+    }
+    for (const t of allTopics) {
+      const s = gardenStats.get(t.garden_type as GardenType);
+      if (s) {
+        s.topicCount++;
+        if (t.stage === 'bloom') s.bloomingCount++;
+      }
+    }
+
+    const gardens = GARDEN_TYPES.map((type) => {
+      const stats = gardenStats.get(type)!;
       return {
         gardenId: type,
         name: GARDEN_NAMES[type],
         icon: GARDEN_ICONS[type],
-        topicCount: topicCount ?? 0,
-        bloomingCount: bloomingCount ?? 0,
+        topicCount: stats.topicCount,
+        bloomingCount: stats.bloomingCount,
       };
-    })
-  );
+    });
 
-  // 可采摘主题
-  const { data: actionableTopics } = await supabase
-    .from('topics')
-    .select('id, topic_name, garden_type')
-    .eq('user_id', user.id)
-    .eq('can_harvest', true)
-    .limit(5);
+    // ── 内存聚合：可采摘主题 ──
+    const actionableTopics = allTopics
+      .filter((t) => t.can_harvest)
+      .slice(0, 5)
+      .map((t) => ({
+        topicId: t.id,
+        topicName: t.topic_name,
+        gardenType: t.garden_type as GardenType,
+      }));
 
-  // 待补水主题
-  const { data: wateringTopics } = await supabase
-    .from('topics')
-    .select('id, topic_name, missing_fields')
-    .eq('user_id', user.id)
-    .not('missing_fields', 'eq', '{}')
-    .limit(5);
+    // ── 内存聚合：待补水主题 ──
+    const wateringTopics = allTopics
+      .filter((t) => t.missing_fields && (t.missing_fields as unknown as any[]).length > 0)
+      .slice(0, 5);
 
-  // 最近种下
-  const { data: recentSeeds } = await supabase
-    .from('seeds')
-    .select('tags, created_at')
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: false })
-    .limit(5);
+    // ── 内存聚合：最近开花主题 ──
+    const bloomingTopics = allTopics
+      .filter((t) => t.stage === 'bloom')
+      .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
+      .slice(0, 5);
 
-  // 最近开花
-  const { data: recentBlooms } = await supabase
-    .from('topics')
-    .select('topic_name, updated_at')
-    .eq('user_id', user.id)
-    .eq('stage', 'bloom')
-    .order('updated_at', { ascending: false })
-    .limit(5);
+    // ── 种子标签（用于关键词和观察）──
+    const allTags = recentSeeds.flatMap((s) => s.tags ?? []);
 
-  // 本月种子数
-  const startOfMonth = new Date();
-  startOfMonth.setDate(1);
-  startOfMonth.setHours(0, 0, 0, 0);
-  const { count: monthlySeeds } = await supabase
-    .from('seeds')
-    .select('*', { count: 'exact', head: true })
-    .eq('user_id', user.id)
-    .gte('created_at', startOfMonth.toISOString());
+    const summary: HomeSummary = {
+      user: {
+        name: profile?.nickname ?? '园丁',
+        avatarUrl: '/assets/avatar.png',
+      },
+      greeting: {
+        title: getGreeting(),
+        recentKeywords: allTags.slice(0, 4),
+      },
+      gardens,
+      actionableTopics,
+      wateringSeeds: wateringTopics.map((t) => ({
+        topicId: t.id,
+        topicName: t.topic_name,
+        missingFields: t.missing_fields,
+      })),
+      recentSeeds: recentSeeds.map((s) => ({
+        label: s.tags?.[0] ?? '新种子',
+        time: formatRelativeTime(s.created_at),
+      })),
+      recentBloomingTopics: bloomingTopics.map((t) => ({
+        label: t.topic_name,
+        time: formatRelativeTime(t.updated_at),
+      })),
+      gardenReview: {
+        label: `${new Date().getMonth() + 1}月灵感回顾`,
+        count: monthlySeeds,
+      },
+      gardenObservation: generateObservation(allTags),
+    };
 
-  const summary: HomeSummary = {
-    user: {
-      name: profile?.nickname ?? '园丁',
-      avatarUrl: '/assets/avatar.png',
-    },
-    greeting: {
-      title: getGreeting(),
-      recentKeywords: recentSeeds?.slice(0, 4).flatMap((s) => s.tags ?? []) ?? [],
-    },
-    gardens,
-    actionableTopics: (actionableTopics ?? []).map((t) => ({
-      topicId: t.id,
-      topicName: t.topic_name,
-      gardenType: t.garden_type,
-    })),
-    wateringSeeds: (wateringTopics ?? []).map((t) => ({
-      topicId: t.id,
-      topicName: t.topic_name,
-      missingFields: t.missing_fields,
-    })),
-    recentSeeds: (recentSeeds ?? []).map((s) => ({
-      label: s.tags?.[0] ?? '新种子',
-      time: formatRelativeTime(s.created_at),
-    })),
-    recentBloomingTopics: (recentBlooms ?? []).map((t) => ({
-      label: t.topic_name,
-      time: formatRelativeTime(t.updated_at),
-    })),
-    gardenReview: {
-      label: `${new Date().getMonth() + 1}月灵感回顾`,
-      count: monthlySeeds ?? 0,
-    },
-    gardenObservation: generateObservation(recentSeeds ?? []),
-  };
-
-  return NextResponse.json(summary);
+    return NextResponse.json(summary);
+  } catch {
+    return NextResponse.json({ error: '服务器内部错误' }, { status: 500 });
+  }
 }
